@@ -28,18 +28,24 @@ def extract_riddle_response(chunk_text: str) -> str:
 def riddle_part_ranges(raw_block: bytes) -> list[dict]:
     out: list[dict] = []
     group = -1
+    open_kinds: set[str] | None = None
     pos = 0
     for part in raw_block.split(b'\x00'):
         if part:
             head = part.decode('ascii', errors='replace').lstrip('~')
+            kind = None
+            if head.startswith(_RIDDLE_RESPONSE):
+                upper = head[1:].upper()
+                kind = 'correct' if upper.startswith('CORRECT') else 'wrong' if upper.startswith('WRONG') else None
             if head.startswith(_RIDDLE_MARKER):
                 group += 1
                 out.append({'kind': 'question', 'start': pos, 'len': len(part), 'group': group})
-            elif head.startswith(_RIDDLE_RESPONSE) and group >= 0:
-                upper = head[1:].upper()
-                kind = 'correct' if upper.startswith('CORRECT') else 'wrong' if upper.startswith('WRONG') else None
-                if kind:
-                    out.append({'kind': kind, 'start': pos, 'len': len(part), 'group': group})
+                open_kinds = set()
+            elif kind and open_kinds is not None and (kind not in open_kinds):
+                open_kinds.add(kind)
+                out.append({'kind': kind, 'start': pos, 'len': len(part), 'group': group})
+            else:
+                open_kinds = None
         pos += len(part) + 1
     return out
 

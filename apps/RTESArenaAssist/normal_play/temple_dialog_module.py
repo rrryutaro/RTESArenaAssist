@@ -251,8 +251,9 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
     if temple_just_started:
         _reset_state(w)
     try:
-        from temple_dialog_reader import TempleResponseCandidate, classify_temple_view, format_temple_priest_text, is_transient_priest_text, read_popup_gate, read_temple_result_edge_signature, read_temple_response_candidates
+        from temple_dialog_reader import TempleResponseCandidate, classify_temple_view, format_temple_priest_text, is_transient_priest_text, read_popup_gate, read_temple_result_edge_signature, read_no_money_candidate, read_temple_response_candidates
         read = read_temple_response_candidates(w._analyzer, w._anchor)
+        no_money = read_no_money_candidate(w._analyzer, w._anchor)
         gate = read_popup_gate(w._analyzer, w._anchor)
         edge_sig = read_temple_result_edge_signature(w._analyzer, w._anchor)
         view = classify_temple_view(w._analyzer, w._anchor)
@@ -343,6 +344,9 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
             return (0 if _is_blessing_result(c) else 1, cannot_rank, c.source_offset)
         return sorted(pool, key=_key)
     new_results = [c for c in results if _is_new(c)]
+    from temple_dialog_reader import text_is_last_drawn
+    drawn_costs = [c for c in costs if text_is_last_drawn(w._analyzer, w._anchor, c.source_offset)]
+    residual_cp = drawn_costs or prompts
     new_costs = [c for c in costs if _is_new(c)]
     new_prompts = [c for c in prompts if _is_new(c)]
     new_transients = [c for c in transients if _is_new(c)]
@@ -360,6 +364,8 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
     new_episode = False
     if phase == 'result' and _intent_hint_value == _RESULT_INTENT_MENU_VALUE:
         pass
+    elif phase in ('result', 'select_input') and no_money is not None:
+        chosen, reason, new_episode = (no_money, 'no_money', current_text != no_money.text)
     elif phase == 'select_input':
         blessing_results = [c for c in results if _is_blessing_result(c)]
         new_blessing_results = [c for c in new_results if _is_blessing_result(c)]
@@ -391,17 +397,18 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
         chosen, reason = (_rank(new_prompts)[0], 'prompt_new')
     elif new_results:
         chosen, reason, new_episode = (_rank(new_results, result_intent=_result_intent)[0], 'result_new', True)
-    elif yesno_cost_prompt_present and (costs or prompts) and result_edge and (not _result_intent):
-        chosen, reason = (_rank(costs or prompts)[0], 'yesno_cost_prompt_present')
+    elif yesno_cost_prompt_present and residual_cp and result_edge and (not _result_intent):
+        chosen, reason = (_rank(residual_cp)[0], 'yesno_cost_prompt_present')
     elif new_transients:
         chosen, reason = (_rank(new_transients)[0], 'transient_new')
     elif result_edge and results and (_result_intent or not yesno_cost_prompt_present):
         suffix = f'_{_result_intent}' if _result_intent else ''
         chosen, reason, new_episode = (_rank(results, prefer_cannot_cure=True, result_intent=_result_intent)[0], f'result_edge{suffix}', True)
-    elif popup_foreground and (costs or prompts):
-        chosen, reason = (_rank(costs or prompts)[0], 'popup_present_cp')
+    elif popup_foreground and residual_cp:
+        chosen, reason = (_rank(residual_cp)[0], 'popup_present_cp')
     elif popup_foreground and transients:
-        chosen, reason, new_episode = (_rank(transients)[0], 'popup_transient', True)
+        chosen = _rank(transients)[0]
+        reason, new_episode = ('popup_transient', _is_new(chosen))
     now_by_offset = dict(getattr(w, '_temple_dialog_text_by_offset', {}))
     for c in candidates:
         now_by_offset[c.source_offset] = c.text
@@ -438,8 +445,8 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
         w._temple_dialog_current_key = key
         w._temple_dialog_current_text = chosen.text
         w._temple_dialog_current_owner = owner
-        _speech_role = {'temple_priest_reply': 'conversation', 'temple_prompt': 'situation'}.get(owner)
-        w._ui_router.update_translation(owner, en_text, ja_text, speech_role=_speech_role, speech_text=ja)
+        _speech_role = {'temple_priest_reply': 'conversation', 'temple_cost': 'conversation', 'temple_prompt': 'situation'}.get(owner)
+        w._ui_router.update_translation(owner, en_text, ja_text, speech_role=_speech_role, speech_text=ja, speech_action='reannounce' if new_episode else 'replace')
         from normal_play.temple_shown_screen import SHOWN_REPLY, note_shown
         note_shown(w, SHOWN_REPLY)
         _log.info('temple_dialog translated: owner=%s src=0x%X reason=%s ep=%d img=%r text=%r', owner, chosen.source_offset, reason, episode, img, chosen.text[:80])

@@ -1148,6 +1148,7 @@
   "npc_dialog.A157.0": "Pokornie prosimy o wybaczenie, gdyż nie możemy uleczyć osoby %fn...",
   "npc_dialog.A158.0": "Ta usługa kosztuje złoto: %a.",
   "npc_dialog.A158.1": "Ta usługa kosztuje złoto: %a. Zgadzasz się?",
+  "npc_dialog.A160.0": "Nie masz dość pieniędzy.",
   "npc_dialog.A170.0": "Ile sztuk tego przedmiotu (%ni) chcesz?",
   "npc_dialog.A171.0": "`Chcesz mikstury w ilości: %a?",
   "npc_dialog.A172.0": "`Masz miejsce tylko na mikstury w ilości: %a.",

@@ -26,6 +26,7 @@ FORTIFY_WINDOW_POSITION = 1000
 _BAD_WORDS = frozenset({1, 2, 4, 14, 20, 21, 22})
 _EFFECT_SPEC_BY_WORD = {5: (15, 0, 0), 7: (10, 0, 0), 8: (10, 1, 0), 9: (10, 2, 0), 10: (10, 3, 0), 11: (10, 4, 0), 12: (16, 0, 0), 14: (21, 0, 0), 15: (22, 0, 0), 16: (23, 0, 0), 17: (24, 0, 0)}
 _HEALTHY_WORD = 0
+HEALTHY_WORD = _HEALTHY_WORD
 _SHIELDED_WORD = SHIELD_WINDOW_POSITION
 _SHIELD_SPEC = (2, 0, 0)
 _FORTIFIED_FLAG = 16
@@ -104,6 +105,9 @@ def _word(index: int) -> str:
         return _effect_name(spec)
     return date_translator.condition_word(index) or ''
 
+def window_word(index: int) -> str:
+    return _word(index)
+
 def _shield_word(fields: ConditionFields) -> str:
     if fields.shield <= 0:
         return ''
@@ -145,4 +149,4 @@ class ConditionLog:
 
 def log_status_window(state_lines, fields: Optional[ConditionFields], *, hp: Optional[int]=None, hp_max: Optional[int]=None) -> None:
     assist_log.recog(_log, 'ステータスの窓の状態の行: %s 欄: %s 体力=%s/%s', list(state_lines or ()), describe(fields) if fields is not None else '（読めない）', '?' if hp is None else hp, '?' if hp_max is None else hp_max)
-__all__ = ['OFF_STATUS_FLAGS', 'OFF_STATUS_COUNTERS', 'OFF_ACTIVE_EFFECTS', 'OFF_SHIELD_VALUE', 'OFF_HP_CURR', 'OFF_HP_MAX', 'ConditionFields', 'ConditionLog', 'read_fields', 'read_hp', 'word_indices', 'sheet_values', 'describe', 'log_status_window']
+__all__ = ['OFF_STATUS_FLAGS', 'OFF_STATUS_COUNTERS', 'OFF_ACTIVE_EFFECTS', 'OFF_SHIELD_VALUE', 'OFF_HP_CURR', 'OFF_HP_MAX', 'ConditionFields', 'ConditionLog', 'read_fields', 'read_hp', 'word_indices', 'sheet_values', 'describe', 'log_status_window', 'window_word', 'HEALTHY_WORD']

@@ -7,6 +7,7 @@ _REGION_OFF = 4164
 _REGION_SIZE = 1024
 _TITLE_RE = re.compile('^Curing\\s+(.+?)\\.\\.\\.$')
 _ROW_RE = re.compile('^\\t\\d{3}(\\d+) gp\\n(.+)$')
+_ROW_BYTES_RE = re.compile(b'\\t\\d{3}(\\d+) gp\\n([\\x20-\\x7e]+?)\\x00')
 _CURE_EN = ('Diseased', 'Poisoned', 'Cursed')
 _CURE_ALL_EN = 'Cure all'
 _ACCEPTED_ROW_NAMES = frozenset(_CURE_EN) | {_CURE_ALL_EN}
@@ -58,19 +59,14 @@ def read_cure_view(analyzer, anchor: int) -> Optional[CureView]:
     return CureView(title_en=title, char_name=char_name, rows=tuple(rows), row_offsets=tuple(offsets))
 
 def _iter_rows(raw: bytes):
-    pos = 0
-    while pos < len(raw):
-        s = _cstr_at(raw, pos)
-        if s:
-            m = _ROW_RE.match(s)
-            if m is not None:
-                name = m.group(2).strip()
-                if name in _ACCEPTED_ROW_NAMES:
-                    try:
-                        yield (name, int(m.group(1)), _REGION_OFF + pos)
-                    except ValueError:
-                        pass
-        pos += len(s.encode('ascii', errors='replace')) + 1
+    for m in _ROW_BYTES_RE.finditer(raw):
+        try:
+            name = m.group(2).decode('ascii').strip()
+            price = int(m.group(1))
+        except (UnicodeDecodeError, ValueError):
+            continue
+        if name in _ACCEPTED_ROW_NAMES:
+            yield (name, price, _REGION_OFF + m.start())
 
 def read_active_slot_values(analyzer, anchor: int) -> tuple:
     if analyzer is None or not anchor:

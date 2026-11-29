@@ -27,12 +27,49 @@ def _intro_page_args(w, all_en: str, all_ja: str, *, layout_attr: str, speech_at
         args.update(update_panel=False)
     return args
 
-def show_menu_screen(w) -> None:
-    from intro_texts import MENU_ITEM_IDS, source_text, display_text
+def _startup_last_page_img() -> str:
+    from intro_texts import STARTUP_PAGE_IDS, STARTUP_PAGE_ORDER
+    last = STARTUP_PAGE_ORDER[-1]
+    return next((img for img, page_id in STARTUP_PAGE_IDS.items() if page_id == last))
+_STARTUP_INTRO_OWNER = 'pregame_startup_intro'
+
+def _startup_intro_still_speaking(w) -> bool:
+    try:
+        return bool(w._tts.is_speaking(_STARTUP_INTRO_OWNER))
+    except AttributeError:
+        return False
+
+def show_menu_screen(w, prev_img: str='') -> None:
     try:
         w._chargen._reset_chargen_state_for_restart(reason='title screen entered (MENU.IMG)')
     except (AttributeError, RuntimeError) as exc:
         _log.debug('chargen reset on MENU.IMG skipped: %s', exc)
+    if prev_img == _startup_last_page_img() and _startup_intro_still_speaking(w):
+        w._pregame_menu_pending = True
+        from assist_log import recog
+        recog(_log, 'title menu waits for the opening speech to end')
+        return
+    _render_menu(w)
+
+def poll_pending_menu(w) -> None:
+    if not getattr(w, '_pregame_menu_pending', False):
+        return
+    if _startup_intro_still_speaking(w):
+        return
+    w._pregame_menu_pending = False
+    _render_menu(w)
+
+def leave_pending_menu(w) -> None:
+    if not getattr(w, '_pregame_menu_pending', False):
+        return
+    w._pregame_menu_pending = False
+    try:
+        w._ui_router.notify_display_context_ended(_STARTUP_INTRO_OWNER)
+    except AttributeError:
+        pass
+
+def _render_menu(w) -> None:
+    from intro_texts import MENU_ITEM_IDS, source_text, display_text
     main_en_parts = [f'{source_text(nid)}  — {source_text(did)}' for nid, did in MENU_ITEM_IDS]
     main_ja_parts = [f'{display_text(nid)}  — {display_text(did)}' for nid, did in MENU_ITEM_IDS]
     main_en = '\n'.join(main_en_parts)
@@ -79,4 +116,4 @@ def show_newgame_slide(w, img_name: str) -> None:
         prewarm_fixed_sequence(w, [all_ja], '_newgame_intro_prewarmed')
     w._set_chargen_ui_state(True)
     w._ui_router.update_translation('pregame_newgame_slide', slide_en, slide_ja, **_intro_page_args(w, all_en, all_ja, layout_attr='_newgame_layout_pushed', speech_attr='_newgame_intro_speech_declared'))
-__all__ = ['show_startup_intro', 'show_menu_screen', 'show_load_screen', 'show_newgame_slide']
+__all__ = ['show_startup_intro', 'show_menu_screen', 'poll_pending_menu', 'leave_pending_menu', 'show_load_screen', 'show_newgame_slide']

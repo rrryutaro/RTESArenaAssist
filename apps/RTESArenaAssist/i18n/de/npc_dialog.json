@@ -1148,6 +1148,7 @@
   "npc_dialog.A157.0": "Wir bitten demütig um Verzeihung, denn wir können %fn nicht heilen...",
   "npc_dialog.A158.0": "Dieser Dienst kostet %a Gold.",
   "npc_dialog.A158.1": "Dieser Dienst kostet %a Gold. Nehmt Ihr an?",
+  "npc_dialog.A160.0": "Ihr habt nicht genug Geld.",
   "npc_dialog.A170.0": "Wie viele von diesem %ni hättet Ihr gern?",
   "npc_dialog.A171.0": "`Willst du %a Tränke?",
   "npc_dialog.A172.0": "`Du hast nur Platz für %a Tränke.",

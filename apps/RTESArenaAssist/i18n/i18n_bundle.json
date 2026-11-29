@@ -2,7 +2,7 @@
   "schema": "rtesaa.i18n_bundle",
   "schema_version": 1,
   "registry_version": 1,
-  "registry_hash": "sha256:2c0784b0e01eb877b8eac14d17959dfaa6eca8b0140ffe07ccd64c2cc61018e8",
+  "registry_hash": "sha256:bcaae59e24553e177a9d2c9c41a7406f94f13096b15ce089fabe22c7f7597df0",
   "categories": [
     {
       "category": "assist_ui",
@@ -5066,6 +5066,26 @@
           "id": 901010,
           "kind": "label",
           "debug_name": "spellmaker.form_label_may_cast"
+        },
+        {
+          "id": 901011,
+          "kind": "label",
+          "debug_name": "status.cheat_field_disease"
+        },
+        {
+          "id": 901013,
+          "kind": "label",
+          "debug_name": "status.cheat_disease_failed"
+        },
+        {
+          "id": 901014,
+          "kind": "label",
+          "debug_name": "status.cheat_field_ailments"
+        },
+        {
+          "id": 901015,
+          "kind": "label",
+          "debug_name": "status.cheat_ailment_failed"
         }
       ]
     },
@@ -35202,6 +35222,13 @@
           "source": {
             "source_id": "aexe:akey:A315.0"
           }
+        },
+        {
+          "id": 112459,
+          "kind": "label",
+          "source": {
+            "source_id": "aexe:akey:A160.0"
+          }
         }
       ]
     },
@@ -53591,6 +53618,22 @@
           "text": "May Cast Offensive Spells?"
         },
         {
+          "id": 901011,
+          "text": "Disease"
+        },
+        {
+          "id": 901013,
+          "text": "Could not change the disease (the effect records are full or could not be read)"
+        },
+        {
+          "id": 901014,
+          "text": "Ailments"
+        },
+        {
+          "id": 901015,
+          "text": "Could not change the ailments (could not be read)"
+        },
+        {
           "id": 902000,
           "text": "Mage"
         },
@@ -68168,6 +68211,10 @@
           "text": "魔法の宝箱が %a ゴールドを生み出した。"
         },
         {
+          "id": 112459,
+          "text": "お金が足りません。"
+        },
+        {
           "id": 115000,
           "text": "テオディ"
         },
@@ -71037,7 +71084,7 @@
         },
         {
           "id": 118020,
-          "text": "%cnの%t %rfの謁見室は活気に満ちている。%tと長老が、隣国%cn2との%stを良しとしない不満分子について議論している。%gは続いて、盗賊ギルドをかくまっている疑いのある店の商人へと注意を向ける…"
+          "text": "%cnの%t %rfの謁見室は活気に満ちている。%tと長老が、隣国%cn2との%stを良しとしない不満分子について議論している。%g続いて、盗賊ギルドをかくまっている疑いのある店の商人へと注意を向ける…"
         },
         {
           "id": 118021,
@@ -71061,7 +71108,7 @@
         },
         {
           "id": 118026,
-          "text": "%cnの%t、%rfの謁見室は活気にあふれている。%tと長老の一人が、%cnが隣国との%stをもはや望まぬ不満を抱えた地元の一派について話し合っている、%cn %gは次に、店が盗賊ギルドをかくまっている疑いのある商人へと注意を向ける……"
+          "text": "%cnの%t、%rfの謁見室は活気にあふれている。%tと長老の一人が、%cnが隣国との%stをもはや望まぬ不満を抱えた地元の一派について話し合っている、%cn %g次に、店が盗賊ギルドをかくまっている疑いのある商人へと注意を向ける……"
         },
         {
           "id": 118027,
@@ -71157,7 +71204,7 @@
         },
         {
           "id": 118050,
-          "text": "%cnの%tの謁見室に入ると、外の秋の熱気がここではかえって増しているように感じられる。壁を飾る分厚い毛皮と、暗く美しい装飾品が、まるで見張られているかのような気分にさせる。%t %rfが、長老評議会と%gが行っている会議から顔を上げる……"
+          "text": "%cnの%tの謁見室に入ると、外の秋の熱気がここではかえって増しているように感じられる。壁を飾る分厚い毛皮と、暗く美しい装飾品が、まるで見張られているかのような気分にさせる。%t %rfが、長老評議会との会議から顔を上げる……"
         },
         {
           "id": 118051,
@@ -83166,6 +83213,22 @@
         {
           "id": 901010,
           "text": "攻撃呪文を唱えられるか"
+        },
+        {
+          "id": 901011,
+          "text": "病気"
+        },
+        {
+          "id": 901013,
+          "text": "病気を変えられませんでした（効果の記録に空きが無いか、読み取れません）"
+        },
+        {
+          "id": 901014,
+          "text": "状態異常"
+        },
+        {
+          "id": 901015,
+          "text": "状態異常を変えられませんでした（読み取れません）"
         },
         {
           "id": 902000,
@@ -98043,6 +98106,10 @@
         {
           "id": 112458,
           "text": "El cofre mágico produce %a de oro."
+        },
+        {
+          "id": 112459,
+          "text": "No tienes suficiente dinero."
         },
         {
           "id": 115000,
@@ -113553,6 +113620,22 @@
           "text": "¿Puede lanzar hechizos ofensivos?"
         },
         {
+          "id": 901011,
+          "text": "Enfermedad"
+        },
+        {
+          "id": 901013,
+          "text": "No se pudo cambiar la enfermedad (los registros de efectos están llenos o no se pudieron leer)"
+        },
+        {
+          "id": 901014,
+          "text": "Estados alterados"
+        },
+        {
+          "id": 901015,
+          "text": "No se pudieron cambiar los estados alterados (no se pudieron leer)"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -128128,6 +128211,10 @@
         {
           "id": 112458,
           "text": "Die magische Truhe bringt %a Gold hervor."
+        },
+        {
+          "id": 112459,
+          "text": "Ihr habt nicht genug Geld."
         },
         {
           "id": 115000,
@@ -143130,6 +143217,22 @@
           "text": "Angriffszauber wirken?"
         },
         {
+          "id": 901011,
+          "text": "Krankheit"
+        },
+        {
+          "id": 901013,
+          "text": "Die Krankheit konnte nicht geändert werden (Effektliste voll oder nicht lesbar)"
+        },
+        {
+          "id": 901014,
+          "text": "Zustände"
+        },
+        {
+          "id": 901015,
+          "text": "Die Zustände konnten nicht geändert werden (nicht lesbar)"
+        },
+        {
           "id": 902000,
           "text": "Magier"
         },
@@ -157705,6 +157808,10 @@
         {
           "id": 112458,
           "text": "Le coffre magique produit %a pièces d'or."
+        },
+        {
+          "id": 112459,
+          "text": "Vous n'avez pas assez d'argent."
         },
         {
           "id": 115000,
@@ -172707,6 +172814,22 @@
           "text": "Sorts offensifs autorisés ?"
         },
         {
+          "id": 901011,
+          "text": "Maladie"
+        },
+        {
+          "id": 901013,
+          "text": "Impossible de modifier la maladie (les effets sont pleins ou illisibles)"
+        },
+        {
+          "id": 901014,
+          "text": "Altérations"
+        },
+        {
+          "id": 901015,
+          "text": "Impossible de modifier les altérations (illisibles)"
+        },
+        {
           "id": 902000,
           "text": "Mage"
         },
@@ -187282,6 +187405,10 @@
         {
           "id": 112458,
           "text": "Il forziere magico produce %a pezzi d'oro."
+        },
+        {
+          "id": 112459,
+          "text": "Non avete abbastanza denaro."
         },
         {
           "id": 115000,
@@ -202284,6 +202411,22 @@
           "text": "Può lanciare incantesimi offensivi?"
         },
         {
+          "id": 901011,
+          "text": "Malattia"
+        },
+        {
+          "id": 901013,
+          "text": "Impossibile cambiare la malattia (gli effetti sono pieni o illeggibili)"
+        },
+        {
+          "id": 901014,
+          "text": "Alterazioni"
+        },
+        {
+          "id": 901015,
+          "text": "Impossibile cambiare le alterazioni (illeggibili)"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -216859,6 +217002,10 @@
         {
           "id": 112458,
           "text": "Волшебный сундук приносит %a золота."
+        },
+        {
+          "id": 112459,
+          "text": "У вас недостаточно денег."
         },
         {
           "id": 115000,
@@ -231861,6 +232008,22 @@
           "text": "Можно творить атакующие заклинания?"
         },
         {
+          "id": 901011,
+          "text": "Болезнь"
+        },
+        {
+          "id": 901013,
+          "text": "Не удалось изменить болезнь (записи эффектов заполнены или не читаются)"
+        },
+        {
+          "id": 901014,
+          "text": "Состояния"
+        },
+        {
+          "id": 901015,
+          "text": "Не удалось изменить состояния (не читаются)"
+        },
+        {
           "id": 902000,
           "text": "Маг"
         },
@@ -246438,6 +246601,10 @@
           "text": "魔法宝箱产出了%a金币。"
         },
         {
+          "id": 112459,
+          "text": "你的钱不够。"
+        },
+        {
           "id": 115000,
           "text": "西奥德"
         },
@@ -249319,7 +249486,7 @@
         },
         {
           "id": 118023,
-          "text": "%cn的%t%rf的谒见厅里一派忙碌。%t与一位长老正在议论一伙心怀不满的本地人，他们希望%cn不再与邻国%cn2处于%st状态。你看见%t把%g3的注意力转向一名商人，他的店铺被怀疑藏匿着盗贼公会……"
+          "text": "%cn的%t%rf的谒见厅里一派忙碌。%t与一位长老正在议论一伙心怀不满的本地人，他们希望%cn不再与邻国%cn2处于%st状态。你看见%t把%g3注意力转向一名商人，他的店铺被怀疑藏匿着盗贼公会……"
         },
         {
           "id": 118024,
@@ -261436,6 +261603,22 @@
         {
           "id": 901010,
           "text": "可以施放攻击法术？"
+        },
+        {
+          "id": 901011,
+          "text": "疾病"
+        },
+        {
+          "id": 901013,
+          "text": "无法更改疾病（效果记录已满或无法读取）"
+        },
+        {
+          "id": 901014,
+          "text": "异常状态"
+        },
+        {
+          "id": 901015,
+          "text": "无法更改异常状态（无法读取）"
         },
         {
           "id": 902000,
@@ -276013,6 +276196,10 @@
         {
           "id": 112458,
           "text": "O cofre mágico produz %a de ouro."
+        },
+        {
+          "id": 112459,
+          "text": "Você não tem dinheiro suficiente."
         },
         {
           "id": 115000,
@@ -291015,6 +291202,22 @@
           "text": "Pode lançar magias ofensivas?"
         },
         {
+          "id": 901011,
+          "text": "Doença"
+        },
+        {
+          "id": 901013,
+          "text": "Não foi possível alterar a doença (os registros de efeitos estão cheios ou ilegíveis)"
+        },
+        {
+          "id": 901014,
+          "text": "Condições"
+        },
+        {
+          "id": 901015,
+          "text": "Não foi possível alterar as condições (ilegíveis)"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -305590,6 +305793,10 @@
         {
           "id": 112458,
           "text": "Magiczna szkatuła daje złoto: %a."
+        },
+        {
+          "id": 112459,
+          "text": "Nie masz dość pieniędzy."
         },
         {
           "id": 115000,
@@ -320592,6 +320799,22 @@
           "text": "Można rzucać zaklęcia ofensywne?"
         },
         {
+          "id": 901011,
+          "text": "Choroba"
+        },
+        {
+          "id": 901013,
+          "text": "Nie udało się zmienić choroby (zapisy efektów są pełne lub nieczytelne)"
+        },
+        {
+          "id": 901014,
+          "text": "Dolegliwości"
+        },
+        {
+          "id": 901015,
+          "text": "Nie udało się zmienić dolegliwości (nieczytelne)"
+        },
+        {
           "id": 902000,
           "text": "Mag"
         },
@@ -335167,6 +335390,10 @@
         {
           "id": 112458,
           "text": "마법 보물함이 %a골드를 만들어 냈습니다."
+        },
+        {
+          "id": 112459,
+          "text": "돈이 부족합니다."
         },
         {
           "id": 115000,
@@ -350169,6 +350396,22 @@
           "text": "공격 주문 시전 가능?"
         },
         {
+          "id": 901011,
+          "text": "질병"
+        },
+        {
+          "id": 901013,
+          "text": "질병을 바꾸지 못했습니다 (효과 기록이 가득 찼거나 읽을 수 없습니다)"
+        },
+        {
+          "id": 901014,
+          "text": "상태 이상"
+        },
+        {
+          "id": 901015,
+          "text": "상태 이상을 바꾸지 못했습니다 (읽을 수 없습니다)"
+        },
+        {
           "id": 902000,
           "text": "마법사"
         },
@@ -364746,6 +364989,10 @@
           "text": "魔法寶箱產出了%a金幣。"
         },
         {
+          "id": 112459,
+          "text": "你的錢不夠。"
+        },
+        {
           "id": 115000,
           "text": "西奧"
         },
@@ -367627,7 +367874,7 @@
         },
         {
           "id": 118023,
-          "text": "%cn的%t%rf的覲見廳內一片忙碌。%t正與一名長老討論一群心懷不滿的當地人，他們希望%cn不要再與鄰國%cn2處於%st狀態。你看見%t將%g3的注意力轉向一名商人，他的店鋪被懷疑藏匿著盜賊公會……"
+          "text": "%cn的%t%rf的覲見廳內一片忙碌。%t正與一名長老討論一群心懷不滿的當地人，他們希望%cn不要再與鄰國%cn2處於%st狀態。你看見%t將%g3注意力轉向一名商人，他的店鋪被懷疑藏匿著盜賊公會……"
         },
         {
           "id": 118024,
@@ -379744,6 +379991,22 @@
         {
           "id": 901010,
           "text": "可以施放攻擊法術？"
+        },
+        {
+          "id": 901011,
+          "text": "疾病"
+        },
+        {
+          "id": 901013,
+          "text": "無法變更疾病（效果記錄已滿或無法讀取）"
+        },
+        {
+          "id": 901014,
+          "text": "異常狀態"
+        },
+        {
+          "id": 901015,
+          "text": "無法變更異常狀態（無法讀取）"
         },
         {
           "id": 902000,

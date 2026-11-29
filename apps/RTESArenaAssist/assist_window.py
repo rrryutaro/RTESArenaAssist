@@ -208,6 +208,7 @@ class AssistWindow(QMainWindow):
         self._startup_layout_pushed: bool = False
         self._newgame_intro_speech_declared: bool = False
         self._startup_intro_speech_declared: bool = False
+        self._pregame_menu_pending: bool = False
         self._trigger_flag_prev: int = 0
         self._trigger_axis_live_prev: bool = False
         self._cached_rt_x: int | None = None
@@ -570,6 +571,7 @@ class AssistWindow(QMainWindow):
         self._startup_layout_pushed = False
         self._newgame_intro_speech_declared = False
         self._startup_intro_speech_declared = False
+        self._pregame_menu_pending = False
         self._tab_translate.set_connected(False)
         self._tab_status.clear_memory_target()
         try:
@@ -592,6 +594,7 @@ class AssistWindow(QMainWindow):
         if self._top_level_state == new_state:
             return
         _log.info('top_level: %s → %s (reason: %s)', self._top_level_state, new_state, reason)
+        prev_state = self._top_level_state
         self._top_level_state = new_state
         if new_state == 'normal-play':
             try:
@@ -604,6 +607,9 @@ class AssistWindow(QMainWindow):
                 pass
         if new_state == 'normal-play':
             self._chargen_subscreen_last = None
+        if prev_state == 'chargen' and new_state != 'chargen':
+            from controllers.chargen_controller import end_opening_display
+            end_opening_display(self)
         if new_state != 'chargen':
             self._chargen_status_display_armed = False
             self._chargen_attrs_state_anchor = None
@@ -773,9 +779,9 @@ class AssistWindow(QMainWindow):
         except AttributeError:
             pass
 
-    def _push_translation(self, original: str, translated: str, panel_original: str | None=None, panel_translated: str | None=None, speech_role: str | None=None) -> None:
+    def _push_translation(self, original: str, translated: str, panel_original: str | None=None, panel_translated: str | None=None, speech_role: str | None=None, panel_owner: str='') -> None:
         from controllers.translation_update_controller import push_translation
-        push_translation(self, original, translated, panel_original=panel_original, panel_translated=panel_translated, speech_role=speech_role)
+        push_translation(self, original, translated, panel_original=panel_original, panel_translated=panel_translated, speech_role=speech_role, panel_owner=panel_owner)
 
     def _get_cap_dir(self) -> str:
         return settings.get('capture_dir', '') or settings.get('backup_dir', '') or os.path.join(_USER_DIR, 'captures')

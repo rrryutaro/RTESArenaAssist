@@ -12,6 +12,7 @@ class ImgScreenController:
 
     def __init__(self, window):
         self._w = window
+        self._last_img = ''
 
     def _set_panel_mode(self, mode: str) -> None:
         self._w._ui_router.set_panel_mode(mode)
@@ -19,6 +20,9 @@ class ImgScreenController:
     def on_img_name_changed(self, img_name: str) -> None:
         _log.info('img_name changed: %r', img_name)
         img_upper = (img_name or '').upper()
+        prev_img, self._last_img = (self._last_img, img_upper)
+        if img_upper != MAIN_MENU_IMG:
+            _pregame_render.leave_pending_menu(self._w)
         top = _current_top_level(self._w)
         prev_screen = getattr(self._w, '_screen_id_prev', None)
         from top_level.top_level_node import classify_top_level
@@ -50,7 +54,7 @@ class ImgScreenController:
                 pass
             return
         if img_name == MAIN_MENU_IMG:
-            self._show_menu_screen()
+            self._show_menu_screen(prev_img)
         elif img_name == LOADSAVE_IMG:
             self._show_load_screen()
         elif is_newgame_intro_img(img_name):
@@ -88,8 +92,8 @@ class ImgScreenController:
     def _show_startup_intro(self, img_name: str) -> None:
         _pregame_render.show_startup_intro(self._w, img_name)
 
-    def _show_menu_screen(self) -> None:
-        _pregame_render.show_menu_screen(self._w)
+    def _show_menu_screen(self, prev_img: str='') -> None:
+        _pregame_render.show_menu_screen(self._w, prev_img)
 
     def _show_load_screen(self) -> None:
         _pregame_render.show_load_screen(self._w)

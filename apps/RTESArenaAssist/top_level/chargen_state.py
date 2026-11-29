@@ -6,7 +6,8 @@ import inf_text_lookup as itl
 from arena_bridge import CHARGEN_STATE_OFFSET, CHARGEN_Q_SEQ_OFFSET, CHARGEN_Q_ARRAY_OFFSET, CHARGEN_DONE_OFFSET, SCREEN_IMG_OFFSET, SCREEN_IMG_MAXLEN
 from controllers.chargen_helpers import _CHARGEN_GOYENOW_HINT_ADDR, _CHARGEN_GOYENOW_HINT_CHECKLEN, _CHARGEN_GOYENOW_PREFIX, _CHARGEN_GOYENOW_SCAN_START, _CHARGEN_GOYENOW_SCAN_END, _is_garbage_npc_buffer
 from top_level.top_level_dispatcher import current_state as _current_top_level
-from screen_img_signals import MRSHIRT_IMG, is_faces_cif, is_newgame_intro_img
+from assist_log import recog
+from screen_img_signals import PAPERDOLL_IMGS, is_faces_cif, is_newgame_intro_img
 _log = logging.getLogger('poll_controller')
 OFF_DIALOG_FLAG = 47044
 OFF_NPC_PHASE = 43077
@@ -111,7 +112,7 @@ def _fire_distribute_points(w, chargen_state: int, *, source: str) -> None:
     w._chargen_explanation_distribute_dlg_seen_open = False
     w._chargen_explanation_distribute_npc_snapshot = None
     _log.info('chargen_latch: explanation_active=None->distribute (dlg_seen_open reset) source=DistributePoints')
-    _log.info('chargen: DistributePoints fired (source=%s, state=0x%02X, goyenow_state=%s)', source, chargen_state, '0x%02X' % w._chargen_goyenow_state if w._chargen_goyenow_state is not None else 'None')
+    recog(_log, 'chargen: DistributePoints fired (source=%s, state=0x%02X, goyenow_state=%s)', source, chargen_state, '0x%02X' % w._chargen_goyenow_state if w._chargen_goyenow_state is not None else 'None')
 
 def handle_npc_dialog(w, *, npc_dialog: str, entry_handled: bool, is_corpse_loot: bool) -> None:
     if entry_handled or is_corpse_loot:
@@ -300,6 +301,20 @@ def _poll_detect_distribute_by_dialog(w, chargen_state: int) -> None:
     if _prev == 0 and _b7c4 != 0:
         _fire_distribute_points(w, chargen_state, source='dialog_gate_b7c4(0x00->0x%02X)' % _b7c4)
 
+def _poll_detect_attrs_screen_loaded(w, chargen_state: int) -> None:
+    try:
+        raw = w._analyzer.read_bytes(w._anchor + SCREEN_IMG_OFFSET, SCREEN_IMG_MAXLEN)
+        img = raw.split(b'\x00', 1)[0].decode('ascii', errors='replace').upper()
+        dlg = w._analyzer.read_bytes(w._anchor + OFF_DIALOG_FLAG, 1)[0]
+        faea = w._analyzer.read_bytes(w._anchor + OFF_AUX_OBS_FAEA, 1)[0]
+    except (OSError, AttributeError, IndexError):
+        return
+    if img not in PAPERDOLL_IMGS:
+        return
+    if dlg != 0 or faea == 148:
+        w._chargen_in_advice = False
+        _fire_distribute_points(w, chargen_state, source='attrs_screen_loaded(img=%s,dlg=0x%02X,faea=0x%02X)' % (img, dlg, faea))
+
 def _poll_detect_questions(w) -> int:
     try:
         chargen_q_seq = w._analyzer.read_bytes(w._anchor + CHARGEN_Q_SEQ_OFFSET, 1)[0]
@@ -473,7 +488,7 @@ def _poll_diagnostics(w, chargen_state: int, new_modal_kind: str | None) -> None
             _log_hash = (chargen_state, _img_lr, _bonus_lr, _npc_lr, _b131_lr, _dlg_lr, _ph_b0, _ph_b1, _ph_b2, _aux1_lr, _aux2_lr, _aux3_lr, _aux_faea, _race_cg, _race_pl, _face_cn, w._chargen_method_window, w._chargen_10q_displayed, w._chargen_in_advice, w._chargen_goyenow_displayed, w._chargen_distribute_displayed, w._chargen_choose_attrs_displayed, new_modal_kind if w._chargen_attrs_phase_seen else None, w._chargen_appearance_displayed, w._chargen_opening_displayed, w._chargen_explanation_active)
             if w._chargen_attrs_phase_log_prev != _log_hash:
                 w._chargen_attrs_phase_log_prev = _log_hash
-                _log.info('chargen_diagnostics: state=0x%02X img=%s bonus=%d npc=%r b131=%r dlg=0x%02X ph845/6/7=0x%02X/0x%02X/0x%02X aux8F6E=0x%02X aux8F74=0x%02X aux8F7A=0x%02X auxFAEA=0x%02X race_cg=%d race_pl=%d face_cn=%d method=%s 10q=%s advice=%s goyenow=%s distribute=%s choose=%s modal=%s explain=%s appearance=%s opening=%s anchor=%s', chargen_state, _img_lr, _bonus_lr, _npc_lr, _b131_lr, _dlg_lr, _ph_b0, _ph_b1, _ph_b2, _aux1_lr, _aux2_lr, _aux3_lr, _aux_faea, _race_cg, _race_pl, _face_cn, w._chargen_method_window, w._chargen_10q_displayed, w._chargen_in_advice, w._chargen_goyenow_displayed, w._chargen_distribute_displayed, w._chargen_choose_attrs_displayed, new_modal_kind or 'none' if w._chargen_attrs_phase_seen else 'n/a', w._chargen_explanation_active or 'none', w._chargen_appearance_displayed, w._chargen_opening_displayed, '0x%02X' % w._chargen_attrs_state_anchor if w._chargen_attrs_state_anchor is not None else 'None')
+                recog(_log, 'chargen_diagnostics: state=0x%02X img=%s bonus=%d npc=%r b131=%r dlg=0x%02X ph845/6/7=0x%02X/0x%02X/0x%02X aux8F6E=0x%02X aux8F74=0x%02X aux8F7A=0x%02X auxFAEA=0x%02X race_cg=%d race_pl=%d face_cn=%d method=%s 10q=%s advice=%s goyenow=%s distribute=%s choose=%s modal=%s explain=%s appearance=%s opening=%s anchor=%s', chargen_state, _img_lr, _bonus_lr, _npc_lr, _b131_lr, _dlg_lr, _ph_b0, _ph_b1, _ph_b2, _aux1_lr, _aux2_lr, _aux3_lr, _aux_faea, _race_cg, _race_pl, _face_cn, w._chargen_method_window, w._chargen_10q_displayed, w._chargen_in_advice, w._chargen_goyenow_displayed, w._chargen_distribute_displayed, w._chargen_choose_attrs_displayed, new_modal_kind or 'none' if w._chargen_attrs_phase_seen else 'n/a', w._chargen_explanation_active or 'none', w._chargen_appearance_displayed, w._chargen_opening_displayed, '0x%02X' % w._chargen_attrs_state_anchor if w._chargen_attrs_state_anchor is not None else 'None')
         except Exception:
             pass
 
@@ -563,7 +578,7 @@ def _poll_revert_appearance_flag(w) -> None:
             _img_now = _img_raw.split(b'\x00', 1)[0].decode('ascii', errors='replace').upper()
         except (OSError, AttributeError):
             _img_now = ''
-        if 1 <= _bonus_pts <= 30 and _img_now == MRSHIRT_IMG:
+        if 1 <= _bonus_pts <= 30 and _img_now in PAPERDOLL_IMGS:
             w._chargen_appearance_displayed = False
             entry = itl.lookup('_CHARGEN_BONUS_REMAINING_', 0)
             if entry is not None:
@@ -633,10 +648,14 @@ def _poll_detect(w, chargen_state: int) -> tuple[int, str | None]:
     elif sub == 'class_advice':
         _detect_advice_exit(w, chargen_state, _read_a845(w))
         _poll_detect_goyenow_fallback(w, chargen_state)
+        if chargen_substate(w) == 'class_advice':
+            _poll_detect_attrs_screen_loaded(w, chargen_state)
     elif sub == 'goyenow':
         _detect_goyenow_exit(w, chargen_state)
         _poll_detect_distribute_by_dialog(w, chargen_state)
         _poll_detect_distribute_safety(w, chargen_state)
+        if chargen_substate(w) == 'goyenow':
+            _poll_detect_attrs_screen_loaded(w, chargen_state)
     elif sub == 'attrs':
         _detect_attrs_appearance_candidate(w, chargen_state)
         _poll_detect_appearance(w)

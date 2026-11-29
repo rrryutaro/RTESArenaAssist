@@ -210,6 +210,45 @@ class AttributesPanel(QWidget):
         except (OSError, AttributeError):
             pass
 
+    def _write_cheat_disease(self, disease) -> None:
+        if not self._cheat_parent:
+            return
+        if self._analyzer is None or self._anchor == 0:
+            return
+        if not getattr(self._analyzer, 'can_write', False):
+            self._cheat_note_lbl.setText(i18n.tr('status.no_write_permission'))
+            self._cheat_note_lbl.setVisible(True)
+            return
+        import player_ailment_cheat as dc
+        try:
+            if disease is None:
+                result = dc.clear_disease(self._analyzer, self._anchor)
+            else:
+                result = dc.apply_disease(self._analyzer, self._anchor, int(disease))
+        except (OSError, AttributeError, ValueError):
+            result = dc.READ_ERROR
+        failed = result != dc.OK
+        self._cheat_note_lbl.setText(i18n.tr('status.cheat_disease_failed') if failed else '')
+        self._cheat_note_lbl.setVisible(failed)
+
+    def _write_cheat_ailments(self, on_bits: int) -> None:
+        if not self._cheat_parent:
+            return
+        if self._analyzer is None or self._anchor == 0:
+            return
+        if not getattr(self._analyzer, 'can_write', False):
+            self._cheat_note_lbl.setText(i18n.tr('status.no_write_permission'))
+            self._cheat_note_lbl.setVisible(True)
+            return
+        import player_ailment_cheat as ac
+        try:
+            result = ac.write_ailment_flags(self._analyzer, self._anchor, int(on_bits))
+        except (OSError, AttributeError):
+            result = ac.READ_ERROR
+        failed = result != ac.OK
+        self._cheat_note_lbl.setText(i18n.tr('status.cheat_ailment_failed') if failed else '')
+        self._cheat_note_lbl.setVisible(failed)
+
     def _on_cheat_toggled(self, on: bool) -> None:
         self._cheat_enabled = on
         settings.set_val('cheat_enabled', on)

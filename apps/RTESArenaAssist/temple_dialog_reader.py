@@ -86,6 +86,54 @@ TEMPLE_MENU_PTR_LO = 29279
 TEMPLE_MENU_PTR_HI = 30303
 _POPUP_GATE_OFFSET = 36724
 _GATE_POPUP_OPEN = 0
+NO_MONEY_TEXT_OFFSET = 6540
+NO_MONEY_TEXT_PREFIX = "You don't have enough money"
+_TEXT_END_SCAN_LEN = 512
+
+def _read_text_cursors(analyzer, anchor: int) -> tuple:
+    from active_template_reader import TEXT_CURSOR_SLOT_OFFSETS
+    vals = []
+    for off in TEXT_CURSOR_SLOT_OFFSETS:
+        try:
+            raw = analyzer.read_bytes(anchor + off, 2)
+        except (OSError, AttributeError):
+            return ()
+        if not raw or len(raw) < 2:
+            return ()
+        vals.append(raw[0] | raw[1] << 8)
+    return tuple(vals)
+
+def text_is_last_drawn(analyzer, anchor: int, text_offset: int) -> bool:
+    try:
+        raw = analyzer.read_bytes(anchor + text_offset, _TEXT_END_SCAN_LEN)
+    except (OSError, AttributeError):
+        return False
+    if not raw:
+        return False
+    end = raw.find(b'\x00')
+    if end <= 0:
+        return False
+    return text_offset + end + 1 in _read_text_cursors(analyzer, anchor)
+
+def read_no_money_candidate(analyzer, anchor: int):
+    try:
+        raw = analyzer.read_bytes(anchor + NO_MONEY_TEXT_OFFSET, 64)
+    except (OSError, AttributeError):
+        return None
+    if not raw:
+        return None
+    end = raw.find(b'\x00')
+    if end <= 0:
+        return None
+    try:
+        text = raw[:end].decode('ascii')
+    except UnicodeDecodeError:
+        return None
+    if not text.startswith(NO_MONEY_TEXT_PREFIX):
+        return None
+    if not text_is_last_drawn(analyzer, anchor, NO_MONEY_TEXT_OFFSET):
+        return None
+    return TempleResponseCandidate(text=text, lookup_hit=True, source_offset=NO_MONEY_TEXT_OFFSET, raw_text=text)
 
 def read_popup_gate(analyzer, anchor: int) -> int | None:
     try:
@@ -206,6 +254,8 @@ def is_temple_priest_text(text: str) -> bool:
         return True
     if s.startswith("Can't you afford it"):
         return True
+    if s.startswith(NO_MONEY_TEXT_PREFIX):
+        return True
     return False
 
 def is_transient_priest_text(text: str) -> bool:
@@ -258,20 +308,55 @@ def _scan_runs(analyzer, anchor: int) -> list[tuple[int, str, Optional[int]]]:
             continue
         if not raw:
             continue
-        n = len(raw)
-        i = 0
-        while i < n:
-            if not 32 <= raw[i] <= 126:
-                i += 1
-                continue
-            j = i
-            while j < n and 32 <= raw[j] <= 126:
-                j += 1
-            text = raw[i:j].decode('ascii', errors='replace').strip()
-            if len(text) >= _MIN_RESPONSE_LEN:
-                prev_b = raw[i - 1] if i > 0 else None
-                out.append((base + i, text, prev_b))
-            i = j + 1
+        out.extend(_runs_of(raw, base))
+    return out
+
+def _runs_of(raw: bytes, base: int) -> list[tuple[int, str, Optional[int]]]:
+    out: list[tuple[int, str, Optional[int]]] = []
+    n = len(raw)
+    i = 0
+    while i < n:
+        if not 32 <= raw[i] <= 126:
+            i += 1
+            continue
+        j = i
+        while j < n and 32 <= raw[j] <= 126:
+            j += 1
+        text = raw[i:j].decode('ascii', errors='replace').strip()
+        if len(text) >= _MIN_RESPONSE_LEN:
+            prev_b = raw[i - 1] if i > 0 else None
+            out.append((base + i, text, prev_b))
+        i = j + 1
+    return out
+
+def _join_line_breaks(analyzer, anchor: int) -> list[tuple[int, str, Optional[int], tuple]]:
+    out = []
+    for base, length in _RESPONSE_REGIONS:
+        try:
+            raw = analyzer.read_bytes(anchor + base, length)
+        except (OSError, AttributeError):
+            continue
+        if not raw:
+            continue
+        runs = _runs_of(raw, base)
+        k = 0
+        while k < len(runs):
+            group = [runs[k]]
+            while k + 1 < len(runs):
+                off, _text, _pb = group[-1]
+                end = off - base
+                while end < len(raw) and 32 <= raw[end] <= 126:
+                    end += 1
+                nxt = runs[k + 1]
+                if end < len(raw) and raw[end] == 13 and (nxt[0] - base == end + 1):
+                    group.append(nxt)
+                    k += 1
+                else:
+                    break
+            if len(group) > 1:
+                joined = ' '.join(' '.join((t for _o, t, _p in group)).split())
+                out.append((group[0][0], joined, group[0][2], tuple(group)))
+            k += 1
     return out
 
 def read_temple_response_candidates(analyzer, anchor: int) -> TempleResponseRead:
@@ -282,7 +367,27 @@ def read_temple_response_candidates(analyzer, anchor: int) -> TempleResponseRead
     candidates: list[TempleResponseCandidate] = []
     seen: set[tuple[int, str]] = set()
     player_name = read_player_first_name(analyzer, anchor)
-    for off, raw_text, prev_b in _scan_runs(analyzer, anchor):
+
+    def _hit(canon: str) -> bool:
+        if ndl is None:
+            return False
+        try:
+            return ndl.lookup(canon) is not None
+        except Exception:
+            return False
+    runs = _scan_runs(analyzer, anchor)
+    covered: set[int] = set()
+    joined_first: dict[int, tuple[str, Optional[int]]] = {}
+    for off, joined, prev_b, group in _join_line_breaks(analyzer, anchor):
+        canon = canonicalize_priest_text(joined, prev_b, player_name)
+        if is_temple_priest_text(canon) and _hit(canon):
+            joined_first[off] = (joined, prev_b)
+            covered.update((o for o, _t, _p in group))
+    for off, raw_text, prev_b in runs:
+        if off in joined_first:
+            raw_text, prev_b = joined_first[off]
+        elif off in covered:
+            continue
         canon = canonicalize_priest_text(raw_text, prev_b, player_name)
         if not is_temple_priest_text(canon):
             continue
@@ -290,13 +395,7 @@ def read_temple_response_candidates(analyzer, anchor: int) -> TempleResponseRead
         if key in seen:
             continue
         seen.add(key)
-        hit = False
-        if ndl is not None:
-            try:
-                hit = ndl.lookup(canon) is not None
-            except Exception:
-                hit = False
-        if not hit:
+        if not _hit(canon):
             continue
         candidates.append(TempleResponseCandidate(text=canon, lookup_hit=True, source_offset=off, raw_text=raw_text))
     try:

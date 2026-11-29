@@ -37,6 +37,22 @@ def _dialog_hold_pointer(ptr: int | None) -> bool:
         return False
     return _DIALOG_BUF_OFFSET <= ptr < _DIALOG_BUF_OFFSET + _DIALOG_BUF_READ
 
+def _message_area_not_shown(w, ptr: int | None) -> bool:
+    try:
+        from active_template_reader import message_buffer_remaining
+        from template_parser import CURRENT_TEXT_PTR_AUX_OFFSET
+    except ImportError:
+        return False
+    if message_buffer_remaining(ptr) is None:
+        return False
+    try:
+        raw = w._analyzer.read_bytes(w._anchor + CURRENT_TEXT_PTR_AUX_OFFSET, 2)
+    except (OSError, AttributeError, TypeError):
+        return False
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) != 2:
+        return False
+    return raw[1] == 0
+
 def _read_dialog_pointer(w) -> int | None:
     try:
         raw = w._analyzer.read_bytes(w._anchor + _FG_PTR_OFFSET, 2)
@@ -175,6 +191,9 @@ def poll_palace_dialog(w, *, palace_active: bool, foreground_ptr=_POINTER_UNSET)
         return False
     ptr = _read_dialog_pointer(w) if foreground_ptr is _POINTER_UNSET else foreground_ptr
     source = _dialog_body_source(ptr)
+    if source is not None and _message_area_not_shown(w, ptr):
+        _close_palace_unit(w)
+        return False
     if source is None:
         if _dialog_hold_pointer(ptr) and getattr(w, _UNIT_ATTR, None) is not None:
             return True

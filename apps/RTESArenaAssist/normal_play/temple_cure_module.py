@@ -26,10 +26,14 @@ def _title_ja(char_name: str) -> str:
 
 def cure_foreground_view(w, *, img: str='', shop_state=None):
     if (img or '').upper() != 'NEWPOP.IMG':
+        _note_cure_gate(w, None)
         return None
     if shop_state is None:
+        _note_cure_gate(w, ('shop_state なし',))
         return None
-    if getattr(shop_state, 'b7c4', None) != 0:
+    b7c4 = getattr(shop_state, 'b7c4', None)
+    if b7c4 != 0:
+        _note_cure_gate(w, ('枠 +0xB7C4 が開いていない', b7c4))
         return None
     try:
         from temple_cure_reader import read_cure_view, read_active_slot_values
@@ -37,13 +41,33 @@ def cure_foreground_view(w, *, img: str='', shop_state=None):
         anchor = getattr(w, '_anchor', 0)
         cure = read_cure_view(analyzer, anchor)
         if cure is None or not cure.rows:
+            _note_cure_gate(w, ('見出しか行が読めない', None if cure is None else cure.title_en, _region_head(analyzer, anchor)))
             return None
         slots = read_active_slot_values(analyzer, anchor)
     except Exception:
+        _note_cure_gate(w, ('読み取りの失敗',))
         return None
     if not any((off in slots for off in cure.row_offsets)):
+        _note_cure_gate(w, ('選択の枠が行を指さない', cure.row_offsets), extra=' 枠=%s' % ','.join(('0x%04X' % v for v in slots if isinstance(v, int))))
         return None
+    _note_cure_gate(w, ('一覧',))
     return cure
+
+def _region_head(analyzer, anchor) -> str:
+    try:
+        raw = analyzer.read_bytes(anchor + 4164, 160)
+    except Exception:
+        return '?'
+    parts = [p.decode('ascii', errors='replace') for p in raw.split(b'\x00')]
+    return ' | '.join((p for p in parts if p))[:120]
+
+def _note_cure_gate(w, state, *, extra: str='') -> None:
+    prev = getattr(w, '_temple_cure_gate_prev', None)
+    w._temple_cure_gate_prev = state
+    if state is None or state == prev:
+        return
+    from assist_log import recog as _recog
+    _recog(_log, '治療の一覧の判定: %s%s', ' / '.join(('0x%02X' % v if isinstance(v, int) else repr(v) for v in state)), extra)
 
 def poll_temple_cure(w, *, cure) -> bool:
     if cure is None:

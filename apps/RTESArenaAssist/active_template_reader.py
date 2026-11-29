@@ -55,6 +55,7 @@ def read_dialog_text_foreground(analyzer: 'ArenaMemoryAnalyzer', anchor: int) ->
     return (is_dialog_text_pointer(ptr), ptr)
 ACTIVE_TEMPLATE_PTR_OFFSETS = tuple(range(64184, 64216, 2))
 ACTIVE_TEMPLATE_PTR_OFFSET = 64204
+TEXT_CURSOR_SLOT_OFFSETS = (ACTIVE_TEMPLATE_PTR_OFFSETS[0], ACTIVE_TEMPLATE_PTR_OFFSETS[3])
 TEMPLATE_RANGE_LOW = 16384
 TEMPLATE_RANGE_HIGH = 49152
 TEMPLATE_MAX_LEN = 256
@@ -342,4 +343,4 @@ def select_active_template_candidate(candidates: list['ActiveTemplateCandidate']
         except Exception:
             continue
     return None
-__all__ = ['ACTIVE_TEMPLATE_PTR_OFFSETS', 'ACTIVE_TEMPLATE_PTR_OFFSET', 'CURRENT_TEXT_PTR_OFFSET', 'DISPLAY_OCCURRENCE_OFFSET', 'TEMPLATE_RANGE_LOW', 'TEMPLATE_RANGE_HIGH', 'ActiveTemplateCandidate', 'COUNTER_OFFER_DECLARATIONS', 'COUNTER_OFFER_TABLE', 'TemplateTable', 'build_template_table', 'declared_template_pointers', 'template_table_pointers', 'surface_kind_of_pointer', 'candidate_signature', 'is_dialog_text_pointer', 'is_message_buffer_pointer', 'message_buffer_remaining', 'is_response_buffer_pointer', 'is_response_text_buffer_pointer', 'is_runtime_message_buffer_pointer', 'read_active_template', 'read_active_templates', 'read_active_template_candidates', 'read_current_text_pointer', 'read_dialog_text_foreground', 'read_display_occurrence', 'select_active_template_candidate', 'select_foreground_candidate']
+__all__ = ['ACTIVE_TEMPLATE_PTR_OFFSETS', 'ACTIVE_TEMPLATE_PTR_OFFSET', 'TEXT_CURSOR_SLOT_OFFSETS', 'CURRENT_TEXT_PTR_OFFSET', 'DISPLAY_OCCURRENCE_OFFSET', 'TEMPLATE_RANGE_LOW', 'TEMPLATE_RANGE_HIGH', 'ActiveTemplateCandidate', 'COUNTER_OFFER_DECLARATIONS', 'COUNTER_OFFER_TABLE', 'TemplateTable', 'build_template_table', 'declared_template_pointers', 'template_table_pointers', 'surface_kind_of_pointer', 'candidate_signature', 'is_dialog_text_pointer', 'is_message_buffer_pointer', 'message_buffer_remaining', 'is_response_buffer_pointer', 'is_response_text_buffer_pointer', 'is_runtime_message_buffer_pointer', 'read_active_template', 'read_active_templates', 'read_active_template_candidates', 'read_current_text_pointer', 'read_dialog_text_foreground', 'read_display_occurrence', 'select_active_template_candidate', 'select_foreground_candidate']

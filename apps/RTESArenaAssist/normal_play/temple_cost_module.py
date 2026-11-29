@@ -92,7 +92,7 @@ def poll_temple_cost(w, *, img_name: str) -> bool:
     key = (owner, en_text, ja_text)
     if key != getattr(w, _KEY, None):
         setattr(w, _KEY, key)
-        w._ui_router.update_translation(owner, en_text, ja_text, speech_role='situation' if kind in _PROMPT_SURFACE_KINDS else None, speech_text=ja)
+        w._ui_router.update_translation(owner, en_text, ja_text, speech_role='situation' if kind in _PROMPT_SURFACE_KINDS else 'conversation', speech_text=ja)
         note_shown(w, SHOWN_COST)
         _log.info('temple_cost translated: owner=%s kind=%s img=%r en=%r ja=%r', owner, kind, img, en[:80], ja[:80])
     return True

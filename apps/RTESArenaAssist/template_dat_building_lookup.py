@@ -1,5 +1,6 @@
 from __future__ import annotations
 import re
+from game_surface import building_entry_surface
 _COMPILED: list[tuple[re.Pattern, str, str, str | None, list[str], int, str | None, int | None, str | None]] = []
 _LITERAL: list[tuple[str, str, str, str | None, int, str | None, int | None, str | None]] = []
 _HASH_TO_SIDS: dict[str, list[str]] = {}
@@ -7,7 +8,7 @@ _LOADED = False
 _FUZZY_MIN_RATIO = 0.9
 _PARTIAL_PREFIX_MIN = 80
 _PARTIAL_TAIL_MIN = 24
-_PLACEHOLDER_NAMES: frozenset[str] = frozenset({'nt', 'tem', 'en', 't', 'rf', 'cn', 'st', 'cn2', 'ct'})
+_PLACEHOLDER_NAMES: frozenset[str] = frozenset({'nt', 'tem', 'en', 't', 'rf', 'cn', 'st', 'cn2', 'ct', 'di', 'g', 'g3'})
 
 def _template_to_regex(en_template: str) -> re.Pattern | None:
     seen: set[str] = set()
@@ -88,12 +89,13 @@ def _load() -> None:
             hash_to_sids.setdefault(source_hash, []).append(source_id)
         if not ja:
             continue
-        pattern = _template_to_regex(en)
+        surface = building_entry_surface(en)
+        pattern = _template_to_regex(surface)
         if pattern is None:
             continue
         compiled.append((pattern, ja, key, letter, ph_list, idx, source_id, copy, source_hash))
         if not ph_list:
-            literal.append((' '.join(en.split()), ja, key, letter, idx, source_id, copy, source_hash))
+            literal.append((surface, ja, key, letter, idx, source_id, copy, source_hash))
     for sids in hash_to_sids.values():
         sids.sort()
     _COMPILED = compiled
@@ -201,14 +203,14 @@ def _lookup_exact_normalized(normalized: str) -> tuple[str, dict] | None:
 
 def lookup_exact(text: str) -> tuple[str, dict] | None:
     _load()
-    normalized = ' '.join(text.split())
+    normalized = building_entry_surface(text)
     if not normalized:
         return None
     return _lookup_exact_normalized(normalized)
 
 def lookup(text: str) -> tuple[str, dict] | None:
     _load()
-    normalized = ' '.join(text.split())
+    normalized = building_entry_surface(text)
     if not normalized:
         return None
     exact = _lookup_exact_normalized(normalized)

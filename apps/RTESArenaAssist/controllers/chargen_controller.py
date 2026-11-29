@@ -3,6 +3,13 @@ import inf_text_lookup as itl
 from controllers.chargen_helpers import _CHARGEN_OPENING_HINT_ADDR, _CHARGEN_OPENING_MAXLEN, _CHARGEN_OPENING_FULLREAD, _CHARGEN_OPENING_SCAN_START, _CHARGEN_OPENING_SCAN_END, _CHARGEN_OPENING_PREFIXES, _CHARGEN_OPENING_TEMPLATE_KEYS, _is_garbage_npc_buffer, _looks_like_cinematic, _CHARGEN_NAME_RE, _CHARGEN_CLASS_JA, _CHARGEN_DYNAMIC_PATTERNS
 from screen_img_signals import PAPERDOLL_IMGS, is_faces_cif
 _log = logging.getLogger('chargen_controller')
+OPENING_DISPLAY_OWNER = 'chargen_opening_vision'
+
+def end_opening_display(w) -> None:
+    try:
+        w._ui_router.notify_display_context_ended(OPENING_DISPLAY_OWNER)
+    except AttributeError:
+        pass
 
 class ChargenController:
 
@@ -153,7 +160,7 @@ class ChargenController:
             original = text
             translated = tr_str
         w._set_chargen_ui_state(True)
-        w._push_translation(original, translated, speech_role='situation')
+        w._push_translation(original, translated, speech_role='situation', panel_owner=OPENING_DISPLAY_OWNER)
         _log.info('chargen: post-chargen cinematic displayed (addr=0x%X, text_len=%d, mapped=%s)', addr_used, len(text), entry is not None)
         return True
 

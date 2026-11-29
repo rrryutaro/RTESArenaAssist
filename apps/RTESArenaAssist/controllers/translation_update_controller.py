@@ -86,7 +86,7 @@ def update_translate_tab(win, entry: dict) -> None:
         panel_trans = panel_basic if isinstance(panel_basic, str) else ''
         win._push_translation(tab_orig, tab_trans, panel_original=panel_orig, panel_translated=panel_trans)
 
-def push_translation(win, original: str, translated: str, panel_original: str | None=None, panel_translated: str | None=None, speech_role: str | None=None) -> None:
+def push_translation(win, original: str, translated: str, panel_original: str | None=None, panel_translated: str | None=None, speech_role: str | None=None, panel_owner: str='') -> None:
     chargen_sub = None
     try:
         from screen_detector import get_chargen_subscreen
@@ -115,7 +115,7 @@ def push_translation(win, original: str, translated: str, panel_original: str | 
         if speech_role is None:
             speech_role = 'situation'
         _speech_text = p_trans
-    win._ui_router.update_translation('', original, translated, mode=None, panel_en=p_orig, panel_ja=p_trans, keep_owner=True, speech_role=speech_role, speech_text=_speech_text)
+    win._ui_router.update_translation(panel_owner, original, translated, mode=None, panel_en=p_orig, panel_ja=p_trans, keep_owner=not panel_owner, speech_role=speech_role, speech_text=_speech_text)
     if chargen_sub is not None and (original or translated):
         win._last_chargen_subscreen = chargen_sub
     elif chargen_sub is None:

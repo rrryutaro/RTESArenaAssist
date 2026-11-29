@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from attributes_panel import AttributesPanel
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSpinBox, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSpinBox, QWidget
 import i18n_helper as i18n
 from attributes_panel import UNKNOWN, COL_PRIMARY_LABEL, COL_PRIMARY_VALUE, COL_DERIVED_LABEL, COL_DERIVED_VALUE, COL_KILOS_LABEL, COL_KILOS_VALUE, ROW_NAME, ROW_RACE, ROW_CLASS, ROW_HEADER_GAP, ROW_PRIMARY_FIRST, ROW_PRE_BONUS_GAP, ROW_BONUS_PTS, ROW_POST_BONUS_GAP, ROW_HP, ROW_FATIGUE, ROW_GOLD, ROW_GOLD_EXP_GAP, ROW_EXP, ROW_LEVEL, ATTR_KEYS, DERIVED_COL2_BY_ATTR, DERIVED_COL3_BY_ATTR, DERIVED_LABEL_KEYS, STAT_LABEL_KEYS, _bilingual, attr_label
 
@@ -107,4 +107,42 @@ def build_cheat_values_group(panel: 'AttributesPanel') -> QGroupBox:
         g.addWidget(lbl, row, 0)
         g.addWidget(sb, row, 1)
         g.addWidget(btn, row, 2)
+    _add_disease_row(panel, g, len(panel._CHEAT_VALUE_SPECS))
+    _add_ailment_row(panel, g, len(panel._CHEAT_VALUE_SPECS) + 1)
     return grp
+
+def _add_disease_row(panel: 'AttributesPanel', g: QGridLayout, row: int) -> None:
+    from player_ailment_cheat import disease_name_keys, healthy_label
+    lbl = QLabel(i18n.tr('status.cheat_field_disease') + ':')
+    lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    combo = QComboBox()
+    combo.addItem(healthy_label())
+    for key in disease_name_keys():
+        combo.addItem(i18n.text_opt(key) or key)
+    btn_apply = QPushButton(i18n.tr('status.cheat_apply'))
+    btn_apply.clicked.connect(lambda _checked=False: panel._write_cheat_disease(None if combo.currentIndex() <= 0 else combo.currentIndex() - 1))
+    panel._cheat_disease_combo = combo
+    g.addWidget(lbl, row, 0)
+    g.addWidget(combo, row, 1)
+    g.addWidget(btn_apply, row, 2)
+
+def _add_ailment_row(panel: 'AttributesPanel', g: QGridLayout, row: int) -> None:
+    from player_ailment_cheat import AILMENT_FLAGS, ailment_label
+    lbl = QLabel(i18n.tr('status.cheat_field_ailments') + ':')
+    lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    box = QWidget()
+    h = QHBoxLayout(box)
+    h.setContentsMargins(0, 0, 0, 0)
+    h.setSpacing(8)
+    checks: dict[int, QCheckBox] = {}
+    for bit in AILMENT_FLAGS:
+        cb = QCheckBox(ailment_label(bit))
+        checks[bit] = cb
+        h.addWidget(cb)
+    h.addStretch(1)
+    btn_apply = QPushButton(i18n.tr('status.cheat_apply'))
+    btn_apply.clicked.connect(lambda _checked=False: panel._write_cheat_ailments(sum((bit for bit, cb in checks.items() if cb.isChecked()))))
+    panel._cheat_ailment_checks = checks
+    g.addWidget(lbl, row, 0)
+    g.addWidget(box, row, 1)
+    g.addWidget(btn_apply, row, 2)

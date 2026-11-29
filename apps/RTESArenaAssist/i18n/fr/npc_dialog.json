@@ -1148,6 +1148,7 @@
   "npc_dialog.A157.0": "Nous implorons humblement votre pardon, car nous ne pouvons guérir %fn...",
   "npc_dialog.A158.0": "Ce service coûtera %a pièces d'or.",
   "npc_dialog.A158.1": "Ce service coûtera %a pièces d'or. Acceptez-vous ?",
+  "npc_dialog.A160.0": "Vous n'avez pas assez d'argent.",
   "npc_dialog.A170.0": "Combien de %ni désirez-vous ?",
   "npc_dialog.A171.0": "`Voulez-vous %a potions ?",
   "npc_dialog.A172.0": "`Vous n'avez de la place que pour %a potions.",

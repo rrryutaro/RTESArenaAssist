@@ -119,6 +119,7 @@ def poll_attributes(panel) -> None:
     sheet['charisma'] = _signed(calc_bonus_to_hit(PER))
     for key in ('health', 'heal_mod', 'charisma'):
         panel._derived[key].setText(sheet[key])
+    _sync_cheat_ailments(panel)
     _always_max_on = panel._health_max_enabled or panel._spell_max_enabled or panel._fatigue_max_enabled
     _cheat_can_write = bool(getattr(panel._analyzer, 'can_write', False))
     if _always_max_on and (not _cheat_can_write):
@@ -254,3 +255,29 @@ def poll_attributes(panel) -> None:
             panel._condition_log.observe(fields, hp=sheet.get('hp_curr'), hp_max=sheet.get('hp_max'))
     panel._publish_sheet_values(sheet)
 __all__ = ['poll_attributes']
+
+def _sync_cheat_ailments(panel) -> None:
+    if not getattr(panel, '_cheat_parent', False):
+        return
+    combo = getattr(panel, '_cheat_disease_combo', None)
+    checks = getattr(panel, '_cheat_ailment_checks', None)
+    if combo is None or checks is None:
+        return
+    import player_ailment_cheat as ac
+    try:
+        disease = ac.read_disease(panel._analyzer, panel._anchor)
+        flags = ac.read_ailment_flags(panel._analyzer, panel._anchor)
+    except (OSError, AttributeError):
+        return
+    if disease is None or flags is None:
+        return
+    seen = (disease, flags)
+    if seen == getattr(panel, '_cheat_ailment_seen', None):
+        return
+    panel._cheat_ailment_seen = seen
+    if 0 <= disease < ac.DISEASE_COUNT:
+        combo.setCurrentIndex(disease + 1)
+    elif disease == -1:
+        combo.setCurrentIndex(0)
+    for bit, cb in checks.items():
+        cb.setChecked(bool(flags & bit))

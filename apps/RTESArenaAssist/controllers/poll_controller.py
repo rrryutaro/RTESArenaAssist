@@ -1354,6 +1354,8 @@ def _poll_display_phase(w, *, _active_facility_name, _b30, _combat_map_result, _
     _render_travel_l4(w, _travel_view)
     from top_level.pregame_state import check_load_save_transition
     check_load_save_transition(w, mif_name=mif_name, img_name=_img_name)
+    from top_level.pregame_render import poll_pending_menu
+    poll_pending_menu(w)
     _poll_screen_detect_and_label(w, _screen_id, _screen_name, _img_name, mif_name, _resolved_area, player_floor, in_interior, _shop_state, _shop_img_name, _level_up_continue, _b30_dialog_active, _b30_dialog_active_prev, _b30_red_changed, _npc_dialog_changed, _loading_active=_loading_active)
     _feed = getattr(w, '_translation_feed', None)
     if _feed is not None:
