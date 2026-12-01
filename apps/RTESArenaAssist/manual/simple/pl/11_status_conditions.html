@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Negatywne stany</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Negatywne stany</h1>
+
+<p>Negatywne stany, które mogą dotknąć postać — choroba, zatrucie, klątwa, paraliż i inne — co powodują i jak je leczyć.</p>
+<p>Nazwy to te same słowa, których używa okno stanu w grze.</p>
+
+<h2>Jak sprawdzić swój stan</h2>
+<ul>
+  <li>Kolor za portretem na ekranie gry daje ogólne pojęcie (zob. tabela).</li>
+  <li>Dokładny stan pokazuje wiersz „You are …” w oknie stanu, otwieranym ikoną laski z wężem lub klawiszem S.</li>
+  <li>Karta postaci Assist też może pokazywać negatywne stany (condition_bad na stronie Assist „Wzory statusu (karty postaci)”).</li>
+</ul>
+<table>
+  <tr><th>Kolor za portretem</th><th>Stan</th></tr>
+  <tr><td>Akwamaryna</td><td>Zdrowie w normie</td></tr>
+  <tr><td>Czerwony</td><td>Zdrowie mocno spadło</td></tr>
+  <tr><td>Niebieski</td><td>Pod działaniem zaklęcia lub efektu magicznego</td></tr>
+  <tr><td>Zielony</td><td>Trucizna lub alkohol</td></tr>
+  <tr><td>Żółty</td><td>Choroba</td></tr>
+</table>
+
+<h2>Negatywne stany</h2>
+<table>
+  <tr><th>Stan</th><th>Co się dzieje</th><th>Bez leczenia</th><th>Jak wyleczyć</th><th>Odporni</th></tr>
+  <tr><td><span class="name">choroba</span></td><td>Atrybuty (głównie STR, AGI, SPD i END; przy niektórych chorobach także zdrowie) powoli spadają. Chorób jest wiele, a to, które atrybuty spadają, zależy od choroby.</td><td>Giniesz, gdy obniżony atrybut lub zdrowie spadnie do 0.</td><td>Leczenie (Cure) w świątyni, mikstura na choroby lub zaklęcie Cure Disease.</td><td>—</td></tr>
+  <tr><td><span class="name">zatrucie</span></td><td>Zdrowie powoli spada.</td><td>Niektóre trucizny z czasem mijają, inne nie. Giniesz, gdy zdrowie spadnie do 0.</td><td>Leczenie (Cure) w świątyni, mikstura na trucizny lub zaklęcie Cure Poison. Jeśli nie możesz wyleczyć, odpoczywaj i utrzymuj wysokie zdrowie.</td><td>Barbarzyńca</td></tr>
+  <tr><td><span class="name">klątwa</span></td><td>Spadają INT, WIL, PER i LUC.</td><td>Giniesz, gdy obniżony atrybut spadnie do 0. Klątwy rzadko trwają długo.</td><td>Leczenie (Cure) w świątyni lub zaklęcie Cure Curse.</td><td>—</td></tr>
+  <tr><td><span class="name">paraliż</span></td><td>Nie możesz walczyć ani biegać. Nadal możesz pić mikstury i rzucać zaklęcia.</td><td>Mija z czasem. W tym czasie wrogowie nadal atakują.</td><td>Mikstura na paraliż lub zaklęcie Cure Paralyzation. Invisibility lub Sanctuary sprawią, że wrogowie będą cię ignorować, aż minie.</td><td>Wysoki elf, Rycerz</td></tr>
+  <tr><td><span class="name">wyciszenie</span></td><td>Nie możesz rzucać zaklęć. Przedmioty magiczne nadal działają.</td><td>Kończy się, gdy upłynie czas działania efektu.</td><td>Poczekać, aż upłynie czas działania.</td><td>—</td></tr>
+  <tr><td><span class="name">upojenie</span></td><td>Jesteś pod wpływem alkoholu. Kolor portretu jest zielony, jak przy zatruciu.</td><td>Podstawowa instrukcja nie opisuje szczegółowo skutków.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">wyniszczenie</span></td><td>Działa na ciebie efekt wysysający atrybuty (Drain Attribute).</td><td>Atrybuty spadają.</td><td>Zaklęcie Heal Attributes.</td><td>—</td></tr>
+  <tr><td><span class="name">stan krytyczny</span></td><td>Zostało ci mało zdrowia. Kolor portretu jest czerwony.</td><td>Giniesz, gdy zdrowie spadnie do 0.</td><td>Uzdrowienie (Heal) w świątyni, zaklęcia lub mikstury leczące albo odpoczynek (obóz, wynajęty pokój).</td><td>—</td></tr>
+</table>
+
+<h2>Przygotuj się</h2>
+<ul>
+  <li>Miej lekarstwo, zanim będzie potrzebne. Gildia Magów sprzedaje mikstury na choroby i trucizny. Jeśli rzucasz zaklęcia, kup zaklęcia leczące lub stwórz je w Spellmaker.</li>
+  <li>Jeśli w lochu złapiesz chorobę lub truciznę i nie masz lekarstwa, wcześnie ruszaj do wyjścia i wylecz się w świątyni pobliskiego miasta.</li>
+  <li>Jeśli atrybut nie wraca po wyleczeniu, zob. „Gdy coś pójdzie nie tak (szukaj po objawie)” na stronie „Znane błędy i przestrogi”.</li>
+</ul>
+
+<p class="src">Źródła: podstawowa instrukcja (rozdział „Obrażenia, choroby, klątwy i inne”, opisy efektów zaklęć, klas i ras oraz kolory portretu z dodatku). Nazwy stanów to słowa okna stanu w grze. Tego, czego nie ma w podstawowej instrukcji (skutków upojenia, sposobu na wyciszenie), tu nie opisano. Stan na 2026-12.</p>
+
+</body>
+</html>

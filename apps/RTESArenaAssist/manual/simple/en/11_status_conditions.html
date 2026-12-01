@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Status Ailments</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Status Ailments</h1>
+
+<p>The bad conditions your character can suffer — disease, poison, curses, paralysis and more — with what each one does and how to cure it.</p>
+<p>The names are the same words the game's status window uses.</p>
+
+<h2>How to check your condition</h2>
+<ul>
+  <li>The colour behind your portrait on the game screen gives a rough idea (see the table).</li>
+  <li>The exact condition appears as a “You are …” line in the status window, opened with the serpent staff icon or the S key.</li>
+  <li>Assist's character sheet can also show bad conditions (condition_bad on the Assist page “Status Designs (Character Sheets)”).</li>
+</ul>
+<table>
+  <tr><th>Colour behind portrait</th><th>Condition</th></tr>
+  <tr><td>Aqua</td><td>Healthy</td></tr>
+  <tr><td>Red</td><td>Health is badly reduced</td></tr>
+  <tr><td>Blue</td><td>Under a spell or magical effect</td></tr>
+  <tr><td>Green</td><td>Poison or alcohol</td></tr>
+  <tr><td>Yellow</td><td>Disease</td></tr>
+</table>
+
+<h2>Bad conditions</h2>
+<table>
+  <tr><th>Condition</th><th>What happens</th><th>If left alone</th><th>How to cure</th><th>Immune</th></tr>
+  <tr><td><span class="name">diseased</span></td><td>Attributes (mainly STR, AGI, SPD and END; some diseases also health) slowly drop. There are many diseases, and which attributes drop depends on the disease.</td><td>You die if a lowered attribute or your health reaches 0.</td><td>The temple's Cure, a cure disease potion, or the Cure Disease spell.</td><td>—</td></tr>
+  <tr><td><span class="name">poisoned</span></td><td>Health slowly drops.</td><td>Some poisons wear off over time; others do not. You die if health reaches 0.</td><td>The temple's Cure, a cure poison potion, or the Cure Poison spell. If you cannot cure it, rest and keep your health high.</td><td>Barbarian</td></tr>
+  <tr><td><span class="name">cursed</span></td><td>INT, WIL, PER and LUC drop.</td><td>You die if a lowered attribute reaches 0. Curses rarely last long.</td><td>The temple's Cure or the Cure Curse spell.</td><td>—</td></tr>
+  <tr><td><span class="name">paralyzed</span></td><td>You cannot fight or run. You can still drink potions and cast spells.</td><td>It wears off over time. Enemies keep attacking meanwhile.</td><td>A cure paralysis potion or the Cure Paralyzation spell. Invisibility or Sanctuary can make enemies ignore you until it wears off.</td><td>High Elf, Knight</td></tr>
+  <tr><td><span class="name">silenced</span></td><td>You cannot cast spells. Magic items still work.</td><td>It ends when the effect's duration runs out.</td><td>Wait for the duration to run out.</td><td>—</td></tr>
+  <tr><td><span class="name">drunk</span></td><td>You are under the influence of alcohol. The portrait colour is green, the same as poison.</td><td>The base manual does not describe the detailed effects.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">being drained</span></td><td>You are under an attribute-draining effect (Drain Attribute).</td><td>Attributes drop.</td><td>The Heal Attributes spell.</td><td>—</td></tr>
+  <tr><td><span class="name">in critical condition</span></td><td>Your health is low. The portrait colour is red.</td><td>You die if health reaches 0.</td><td>The temple's Heal, healing spells or potions, or resting (camping, a rented room).</td><td>—</td></tr>
+</table>
+
+<h2>Be prepared</h2>
+<ul>
+  <li>Carry a cure before you need it. The Mages Guild sells potions that cure disease and poison. If you can cast spells, buy curing spells or make them at the Spellmaker.</li>
+  <li>If you catch a disease or poison in a dungeon with no cure at hand, head for the exit early and get cured at the temple of a nearby town.</li>
+  <li>If an attribute does not come back after a cure, see “When something goes wrong (look up the symptom)” on the page “Known Bugs & Cautions”.</li>
+</ul>
+
+<p class="src">Sources: the base manual (the section “Damage, Disease, Curses and Other Things”, the spell effect descriptions, the class and race descriptions, and the addendum's portrait colours). Condition names are the words of the game's status window. Things the base manual does not cover (the effects of being drunk, a way to cure silence) are not described here. As of 2026-12.</p>
+
+</body>
+</html>

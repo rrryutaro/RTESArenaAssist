@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>異常狀態</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>異常狀態</h1>
+
+<p>角色可能陷入的不良狀態——疾病、中毒、詛咒、麻痺等——各自的影響與治療方法。</p>
+<p>狀態名稱與遊戲狀態視窗中顯示的詞相同。</p>
+
+<h2>查看狀態的方法</h2>
+<ul>
+  <li>遊戲畫面中頭像背後的顏色可以大致看出狀態（見下表）。</li>
+  <li>準確的狀態會在狀態視窗中以「You are …」行顯示。狀態視窗用蛇杖圖示或 S 鍵開啟。</li>
+  <li>Assist 的角色表也能顯示不良狀態（Assist 頁面「屬性介面設計（角色表）」中的 condition_bad）。</li>
+</ul>
+<table>
+  <tr><th>頭像背後的顏色</th><th>狀態</th></tr>
+  <tr><td>淺藍</td><td>健康</td></tr>
+  <tr><td>紅</td><td>生命值大幅減少</td></tr>
+  <tr><td>藍</td><td>受到法術或魔法效果影響</td></tr>
+  <tr><td>綠</td><td>中毒或酒精影響</td></tr>
+  <tr><td>黃</td><td>疾病</td></tr>
+</table>
+
+<h2>不良狀態一覽</h2>
+<table>
+  <tr><th>狀態</th><th>影響</th><th>放著不管</th><th>治療方法</th><th>免疫</th></tr>
+  <tr><td><span class="name">染病</span></td><td>屬性（主要是 STR、AGI、SPD、END；有些疾病還會降低生命值）逐漸下降。疾病種類很多，下降哪些屬性因疾病而異。</td><td>下降的屬性或生命值降到 0 就會死亡。</td><td>神殿的「治療（Cure）」、治療疾病的藥水或法術 Cure Disease。</td><td>—</td></tr>
+  <tr><td><span class="name">中毒</span></td><td>生命值逐漸減少。</td><td>有的毒會隨時間消退，有的不會。生命值降到 0 就會死亡。</td><td>神殿的「治療（Cure）」、解毒藥水或法術 Cure Poison。無法治療時，休息並保持較高的生命值。</td><td>野蠻人</td></tr>
+  <tr><td><span class="name">受詛咒</span></td><td>INT、WIL、PER、LUC 下降。</td><td>下降的屬性降到 0 就會死亡。詛咒很少持續很久。</td><td>神殿的「治療（Cure）」或法術 Cure Curse。</td><td>—</td></tr>
+  <tr><td><span class="name">麻痺</span></td><td>無法戰鬥或奔跑。仍可以喝藥水和施法。</td><td>隨時間解除。期間敵人會繼續攻擊。</td><td>治療麻痺的藥水或法術 Cure Paralyzation。也可以用 Invisibility 或 Sanctuary 讓敵人無視你，等待解除。</td><td>高等精靈、騎士</td></tr>
+  <tr><td><span class="name">沉默</span></td><td>無法施法。魔法物品仍可使用。</td><td>效果時間結束後解除。</td><td>等待效果時間結束。</td><td>—</td></tr>
+  <tr><td><span class="name">醉酒</span></td><td>受到酒精影響。頭像背後的顏色與中毒相同，為綠色。</td><td>基本手冊沒有寫明具體影響。</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">遭到汲取</span></td><td>正受到汲取屬性的效果（Drain Attribute）。</td><td>屬性下降。</td><td>法術 Heal Attributes。</td><td>—</td></tr>
+  <tr><td><span class="name">瀕死</span></td><td>生命值所剩無幾。頭像背後的顏色為紅色。</td><td>生命值降到 0 就會死亡。</td><td>神殿的「恢復（Heal）」、治療法術、藥水，或休息（紮營、租用房間）。</td><td>—</td></tr>
+</table>
+
+<h2>預先準備</h2>
+<ul>
+  <li>提前準備好治療手段。法師公會出售治療疾病與解毒的藥水。會施法的話，購買治療法術或在 Spellmaker 製作。</li>
+  <li>在地下城染病或中毒又沒有治療手段時，儘早前往出口，到附近城鎮的神殿治療。</li>
+  <li>治療後屬性仍未恢復時，請參閱「已知問題與注意事項」頁面中的「出問題時（依症狀查找）」。</li>
+</ul>
+
+<p class="src">出處：基本手冊（「傷害、疾病、詛咒及其他」一節、法術效果說明、職業與種族說明、附錄中的頭像顏色）。狀態名稱是遊戲狀態視窗中的詞。基本手冊中沒有的內容（醉酒的影響、解除沉默的方法）此處未寫。截至 2026-12。</p>
+
+</body>
+</html>

@@ -21,6 +21,11 @@ def is_response_text_buffer_pointer(ptr: int | None) -> bool:
         return False
     return any((start <= ptr < start + length for start, length in _RESPONSE_TEXT_BUFFER_RANGES))
 
+def foreground_text_shown(fg_aux) -> bool:
+    if not isinstance(fg_aux, int):
+        return True
+    return fg_aux >> 8 != 0
+
 def is_message_buffer_pointer(ptr: int | None) -> bool:
     if ptr is None:
         return False

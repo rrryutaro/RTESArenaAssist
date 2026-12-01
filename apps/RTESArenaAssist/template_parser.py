@@ -112,7 +112,8 @@ def status_popup_foreground(analyzer, anchor: Optional[int]) -> bool:
         return False
     ptr = raw[0] | raw[1] << 8
     aux = raw[2] | raw[3] << 8
-    return ptr == filled_delta and aux >> 8 != 0
+    from active_template_reader import foreground_text_shown
+    return ptr == filled_delta and foreground_text_shown(aux)
 
 def reset_cache() -> None:
     global _TEMPLATE_ADDR_CACHE, _FILLED_ADDR_CACHE

@@ -76,6 +76,7 @@ class ImgScreenController:
             self._w._startup_layout_pushed = False
             self._w._newgame_intro_speech_declared = False
             self._w._startup_intro_speech_declared = False
+            self._w._startup_page_entry = None
             try:
                 self._w._ui_router.reset_panel_mode_if(('load_screen',))
             except AttributeError:

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Condições negativas</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Condições negativas</h1>
+
+<p>As condições ruins que seu personagem pode sofrer — doença, veneno, maldição, paralisia e outras —, o que cada uma faz e como curá-la.</p>
+<p>Os nomes são as mesmas palavras da janela de status do jogo.</p>
+
+<h2>Como verificar sua condição</h2>
+<ul>
+  <li>A cor atrás do retrato na tela do jogo dá uma ideia geral (veja a tabela).</li>
+  <li>A condição exata aparece como uma linha “You are …” na janela de status, aberta com o ícone do cajado da serpente ou a tecla S.</li>
+  <li>A ficha de personagem do Assist também pode mostrar as condições ruins (condition_bad na página do Assist “Designs de status (fichas de personagem)”).</li>
+</ul>
+<table>
+  <tr><th>Cor atrás do retrato</th><th>Condição</th></tr>
+  <tr><td>Água-marinha</td><td>Saudável</td></tr>
+  <tr><td>Vermelho</td><td>A saúde caiu muito</td></tr>
+  <tr><td>Azul</td><td>Sob um feitiço ou efeito mágico</td></tr>
+  <tr><td>Verde</td><td>Veneno ou álcool</td></tr>
+  <tr><td>Amarelo</td><td>Doença</td></tr>
+</table>
+
+<h2>Condições ruins</h2>
+<table>
+  <tr><th>Condição</th><th>O que acontece</th><th>Se não tratar</th><th>Como curar</th><th>Imunes</th></tr>
+  <tr><td><span class="name">doente</span></td><td>Os atributos (principalmente STR, AGI, SPD e END; algumas doenças também a saúde) caem aos poucos. Há muitas doenças, e os atributos afetados dependem da doença.</td><td>Você morre se um atributo reduzido ou a saúde chegar a 0.</td><td>A cura (Cure) do templo, uma poção contra doenças ou o feitiço Cure Disease.</td><td>—</td></tr>
+  <tr><td><span class="name">envenenado</span></td><td>A saúde cai aos poucos.</td><td>Alguns venenos passam com o tempo; outros não. Você morre se a saúde chegar a 0.</td><td>A cura (Cure) do templo, uma poção contra veneno ou o feitiço Cure Poison. Se não puder curar, descanse e mantenha a saúde alta.</td><td>Bárbaro</td></tr>
+  <tr><td><span class="name">amaldiçoado</span></td><td>INT, WIL, PER e LUC caem.</td><td>Você morre se um atributo reduzido chegar a 0. Maldições raramente duram muito.</td><td>A cura (Cure) do templo ou o feitiço Cure Curse.</td><td>—</td></tr>
+  <tr><td><span class="name">paralisado</span></td><td>Você não consegue lutar nem correr. Ainda pode beber poções e lançar feitiços.</td><td>Passa com o tempo. Enquanto isso, os inimigos continuam atacando.</td><td>Uma poção contra paralisia ou o feitiço Cure Paralyzation. Invisibility ou Sanctuary podem fazer os inimigos ignorarem você até passar.</td><td>Alto Elfo, Cavaleiro</td></tr>
+  <tr><td><span class="name">silenciado</span></td><td>Você não pode lançar feitiços. Itens mágicos ainda funcionam.</td><td>Termina quando a duração do efeito acaba.</td><td>Esperar a duração acabar.</td><td>—</td></tr>
+  <tr><td><span class="name">embriagado</span></td><td>Você está sob efeito de álcool. A cor do retrato é verde, a mesma do veneno.</td><td>O manual básico não descreve os efeitos em detalhes.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">sendo drenado</span></td><td>Você está sob um efeito que drena atributos (Drain Attribute).</td><td>Os atributos caem.</td><td>O feitiço Heal Attributes.</td><td>—</td></tr>
+  <tr><td><span class="name">em estado crítico</span></td><td>Sua saúde está baixa. A cor do retrato é vermelha.</td><td>Você morre se a saúde chegar a 0.</td><td>A cura (Heal) do templo, feitiços ou poções de cura, ou descansar (acampar, um quarto alugado).</td><td>—</td></tr>
+</table>
+
+<h2>Prepare-se</h2>
+<ul>
+  <li>Tenha uma cura antes de precisar. A Guilda dos Magos vende poções contra doenças e venenos. Se você lança feitiços, compre feitiços de cura ou crie-os no Spellmaker.</li>
+  <li>Se pegar uma doença ou veneno numa masmorra sem cura à mão, vá logo para a saída e cure-se no templo de uma cidade próxima.</li>
+  <li>Se um atributo não voltar após a cura, veja “Se algo der errado (procure pelo sintoma)” na página “Bugs conhecidos e cuidados”.</li>
+</ul>
+
+<p class="src">Fontes: o manual básico (a seção “Dano, doenças, maldições e outros”, as descrições dos efeitos de feitiço, das classes e das raças, e as cores do retrato do adendo). Os nomes das condições são as palavras da janela de status do jogo. O que o manual básico não cobre (os efeitos da embriaguez, um modo de curar o silêncio) não é descrito aqui. Em 2026-12.</p>
+
+</body>
+</html>

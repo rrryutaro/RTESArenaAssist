@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Estados alterados</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Estados alterados</h1>
+
+<p>Los estados perjudiciales que puede sufrir tu personaje —enfermedad, veneno, maldición, parálisis y otros—, qué provoca cada uno y cómo curarlo.</p>
+<p>Los nombres son las mismas palabras que usa la ventana de estado del juego.</p>
+
+<h2>Cómo comprobar tu estado</h2>
+<ul>
+  <li>El color detrás del retrato en la pantalla de juego da una idea aproximada (ver la tabla).</li>
+  <li>El estado exacto aparece como una línea «You are …» en la ventana de estado, que se abre con el icono del bastón de la serpiente o la tecla S.</li>
+  <li>La hoja de personaje de Assist también puede mostrar los estados perjudiciales (condition_bad en la página de Assist «Diseños de estado (hojas de personaje)»).</li>
+</ul>
+<table>
+  <tr><th>Color detrás del retrato</th><th>Estado</th></tr>
+  <tr><td>Aguamarina</td><td>Sano</td></tr>
+  <tr><td>Rojo</td><td>La salud ha bajado mucho</td></tr>
+  <tr><td>Azul</td><td>Bajo un hechizo o efecto mágico</td></tr>
+  <tr><td>Verde</td><td>Veneno o alcohol</td></tr>
+  <tr><td>Amarillo</td><td>Enfermedad</td></tr>
+</table>
+
+<h2>Estados perjudiciales</h2>
+<table>
+  <tr><th>Estado</th><th>Qué ocurre</th><th>Si no se trata</th><th>Cómo curarlo</th><th>Inmunes</th></tr>
+  <tr><td><span class="name">enfermo</span></td><td>Los atributos (sobre todo STR, AGI, SPD y END; algunas enfermedades también la salud) bajan poco a poco. Hay muchas enfermedades y cada una baja atributos distintos.</td><td>Mueres si un atributo reducido o la salud llega a 0.</td><td>La curación (Cure) del templo, una poción contra enfermedades o el hechizo Cure Disease.</td><td>—</td></tr>
+  <tr><td><span class="name">envenenado</span></td><td>La salud baja poco a poco.</td><td>Algunos venenos desaparecen con el tiempo; otros no. Mueres si la salud llega a 0.</td><td>La curación (Cure) del templo, una poción contra el veneno o el hechizo Cure Poison. Si no puedes curarlo, descansa y mantén la salud alta.</td><td>Bárbaro</td></tr>
+  <tr><td><span class="name">maldito</span></td><td>Bajan INT, WIL, PER y LUC.</td><td>Mueres si un atributo reducido llega a 0. Las maldiciones rara vez duran mucho.</td><td>La curación (Cure) del templo o el hechizo Cure Curse.</td><td>—</td></tr>
+  <tr><td><span class="name">paralizado</span></td><td>No puedes luchar ni correr. Aún puedes beber pociones y lanzar hechizos.</td><td>Se pasa con el tiempo. Mientras tanto los enemigos siguen atacando.</td><td>Una poción contra la parálisis o el hechizo Cure Paralyzation. Invisibility o Sanctuary pueden hacer que los enemigos te ignoren hasta que se pase.</td><td>Alto elfo, Caballero</td></tr>
+  <tr><td><span class="name">silenciado</span></td><td>No puedes lanzar hechizos. Los objetos mágicos siguen funcionando.</td><td>Termina cuando se agota la duración del efecto.</td><td>Esperar a que se agote la duración.</td><td>—</td></tr>
+  <tr><td><span class="name">borracho</span></td><td>Estás bajo los efectos del alcohol. El color del retrato es verde, igual que con el veneno.</td><td>El manual básico no describe los efectos con detalle.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">siendo drenado</span></td><td>Sufres un efecto que drena atributos (Drain Attribute).</td><td>Bajan los atributos.</td><td>El hechizo Heal Attributes.</td><td>—</td></tr>
+  <tr><td><span class="name">en estado crítico</span></td><td>Te queda poca salud. El color del retrato es rojo.</td><td>Mueres si la salud llega a 0.</td><td>La sanación (Heal) del templo, hechizos o pociones de curación, o descansar (acampar, una habitación alquilada).</td><td>—</td></tr>
+</table>
+
+<h2>Prepárate</h2>
+<ul>
+  <li>Lleva un remedio antes de necesitarlo. El Gremio de Magos vende pociones que curan enfermedades y venenos. Si sabes lanzar hechizos, compra hechizos de curación o créalos en el Spellmaker.</li>
+  <li>Si contraes una enfermedad o un veneno en una mazmorra sin remedio a mano, dirígete pronto a la salida y cúrate en el templo de una ciudad cercana.</li>
+  <li>Si un atributo no vuelve tras curarte, consulta «Si algo va mal (busca el síntoma)» en la página «Errores conocidos y precauciones».</li>
+</ul>
+
+<p class="src">Fuentes: el manual básico (la sección «Daño, enfermedades, maldiciones y otros», las descripciones de los efectos de hechizo, las descripciones de clases y razas, y los colores del retrato del addendum). Los nombres de los estados son las palabras de la ventana de estado del juego. Lo que el manual básico no trata (los efectos de la embriaguez, una forma de curar el silencio) no se describe aquí. A 2026-12.</p>
+
+</body>
+</html>

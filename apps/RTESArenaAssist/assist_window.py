@@ -209,6 +209,7 @@ class AssistWindow(QMainWindow):
         self._newgame_intro_speech_declared: bool = False
         self._startup_intro_speech_declared: bool = False
         self._pregame_menu_pending: bool = False
+        self._startup_page_entry = None
         self._trigger_flag_prev: int = 0
         self._trigger_axis_live_prev: bool = False
         self._cached_rt_x: int | None = None
@@ -572,6 +573,7 @@ class AssistWindow(QMainWindow):
         self._newgame_intro_speech_declared = False
         self._startup_intro_speech_declared = False
         self._pregame_menu_pending = False
+        self._startup_page_entry = None
         self._tab_translate.set_connected(False)
         self._tab_status.clear_memory_target()
         try:

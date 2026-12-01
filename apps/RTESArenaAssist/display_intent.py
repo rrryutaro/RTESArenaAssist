@@ -5,6 +5,7 @@ from hierarchy_state import SeparationHierarchy
 COMBAT_INFO_OWNER = 'combat_info'
 PASSIVE_PANEL_OWNERS = frozenset({COMBAT_INFO_OWNER})
 PASSIVE_DISPLAY_ALLOWED_OWNERS: tuple[str, ...] = ('',) + tuple(sorted(PASSIVE_PANEL_OWNERS))
+ARENA_OVERLAY_ALLOWED_OWNERS: tuple[str, ...] = PASSIVE_DISPLAY_ALLOWED_OWNERS + ('trigger',)
 TRANSIENT_MESSAGE_OWNERS: tuple[str, ...] = ('', 'trigger', 'red_text', 'red_text_dialog', 'gold_drop', 'c1_runtime_dialog') + tuple(sorted(PASSIVE_PANEL_OWNERS))
 
 @dataclass(frozen=True)

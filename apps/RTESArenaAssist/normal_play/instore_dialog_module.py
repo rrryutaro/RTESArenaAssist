@@ -114,7 +114,7 @@ def _poll_route1_instore_response(w, ctx, *, entry_handled: bool, npc_overlay_ac
         _cands_probe, _ptr_probe, _contains = _read_probe()
         return any((c.text and c.lookup_hit and _contains(c, _ptr_probe) for c in _cands_probe))
     from store_surface import store_surface_prev
-    _facility_response_override = not entry_handled and in_interior and facility_active_now and store_surface_prev(w) and _has_visible_response_hit()
+    _facility_response_override = not entry_handled and in_interior and facility_active_now and store_surface_prev(w) and bool(getattr(ctx, 'fg_text_shown', True)) and _has_visible_response_hit()
     _route1_active = npc_overlay_active or _facility_response_override
     _route1_surface_allowed = not _l4_surface_now or _facility_response_override
     if not (not entry_handled and _route1_active and in_interior and _route1_surface_allowed):

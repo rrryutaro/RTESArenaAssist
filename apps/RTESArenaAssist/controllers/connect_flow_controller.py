@@ -105,6 +105,7 @@ def on_connect_done(win, pid: int, anchor: int):
     win._newgame_intro_speech_declared = False
     win._startup_intro_speech_declared = False
     win._pregame_menu_pending = False
+    win._startup_page_entry = None
     win._chargen_state_prev = 0
     win._chargen_q_seq_prev = 0
     win._in_chargen_name = False

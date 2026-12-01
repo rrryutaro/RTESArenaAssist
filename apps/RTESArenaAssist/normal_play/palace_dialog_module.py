@@ -51,7 +51,8 @@ def _message_area_not_shown(w, ptr: int | None) -> bool:
         return False
     if not isinstance(raw, (bytes, bytearray)) or len(raw) != 2:
         return False
-    return raw[1] == 0
+    from active_template_reader import foreground_text_shown
+    return not foreground_text_shown(raw[0] | raw[1] << 8)
 
 def _read_dialog_pointer(w) -> int | None:
     try:

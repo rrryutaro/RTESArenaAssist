@@ -103,6 +103,9 @@ def _read_text_cursors(analyzer, anchor: int) -> tuple:
         vals.append(raw[0] | raw[1] << 8)
     return tuple(vals)
 
+def read_text_cursors(analyzer, anchor: int) -> tuple:
+    return _read_text_cursors(analyzer, anchor)
+
 def text_is_last_drawn(analyzer, anchor: int, text_offset: int) -> bool:
     try:
         raw = analyzer.read_bytes(anchor + text_offset, _TEXT_END_SCAN_LEN)

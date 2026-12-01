@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Zustandsleiden</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Zustandsleiden</h1>
+
+<p>Die schlechten Zustände, die deine Figur erleiden kann – Krankheit, Gift, Fluch, Lähmung und mehr –, was sie bewirken und wie man sie heilt.</p>
+<p>Die Namen sind dieselben Wörter, die das Statusfenster des Spiels verwendet.</p>
+
+<h2>So prüfst du deinen Zustand</h2>
+<ul>
+  <li>Die Farbe hinter dem Porträt auf dem Spielbildschirm gibt einen groben Hinweis (siehe Tabelle).</li>
+  <li>Der genaue Zustand erscheint als Zeile „You are …“ im Statusfenster, das du mit dem Schlangenstab-Symbol oder der Taste S öffnest.</li>
+  <li>Auch das Charakterblatt von Assist kann schlechte Zustände anzeigen (condition_bad auf der Assist-Seite „Status-Designs (Charakterbögen)“).</li>
+</ul>
+<table>
+  <tr><th>Farbe hinter dem Porträt</th><th>Zustand</th></tr>
+  <tr><td>Aquamarin</td><td>Gesund</td></tr>
+  <tr><td>Rot</td><td>Gesundheit stark gesunken</td></tr>
+  <tr><td>Blau</td><td>Unter einem Zauber oder magischen Effekt</td></tr>
+  <tr><td>Grün</td><td>Gift oder Alkohol</td></tr>
+  <tr><td>Gelb</td><td>Krankheit</td></tr>
+</table>
+
+<h2>Schlechte Zustände</h2>
+<table>
+  <tr><th>Zustand</th><th>Was passiert</th><th>Wenn unbehandelt</th><th>Heilung</th><th>Immun</th></tr>
+  <tr><td><span class="name">krank</span></td><td>Attribute (vor allem STR, AGI, SPD und END; bei manchen Krankheiten auch die Gesundheit) sinken langsam. Es gibt viele Krankheiten, und welche Attribute sinken, hängt von der Krankheit ab.</td><td>Du stirbst, wenn ein gesenktes Attribut oder die Gesundheit 0 erreicht.</td><td>Die Heilung (Cure) im Tempel, ein Trank gegen Krankheit oder der Zauber Cure Disease.</td><td>—</td></tr>
+  <tr><td><span class="name">vergiftet</span></td><td>Die Gesundheit sinkt langsam.</td><td>Manche Gifte klingen mit der Zeit ab, andere nicht. Du stirbst, wenn die Gesundheit 0 erreicht.</td><td>Die Heilung (Cure) im Tempel, ein Trank gegen Gift oder der Zauber Cure Poison. Kannst du es nicht heilen, ruhe dich aus und halte die Gesundheit hoch.</td><td>Barbar</td></tr>
+  <tr><td><span class="name">verflucht</span></td><td>INT, WIL, PER und LUC sinken.</td><td>Du stirbst, wenn ein gesenktes Attribut 0 erreicht. Flüche halten selten lange an.</td><td>Die Heilung (Cure) im Tempel oder der Zauber Cure Curse.</td><td>—</td></tr>
+  <tr><td><span class="name">gelähmt</span></td><td>Du kannst weder kämpfen noch rennen. Tränke trinken und Zauber wirken geht noch.</td><td>Es lässt mit der Zeit nach. Gegner greifen währenddessen weiter an.</td><td>Ein Trank gegen Lähmung oder der Zauber Cure Paralyzation. Mit Invisibility oder Sanctuary ignorieren dich Gegner, bis es nachlässt.</td><td>Hochelf, Ritter</td></tr>
+  <tr><td><span class="name">verstummt</span></td><td>Du kannst keine Zauber wirken. Magische Gegenstände funktionieren weiter.</td><td>Es endet, wenn die Wirkungsdauer abläuft.</td><td>Abwarten, bis die Wirkungsdauer abläuft.</td><td>—</td></tr>
+  <tr><td><span class="name">betrunken</span></td><td>Du stehst unter Alkoholeinfluss. Die Porträtfarbe ist grün, wie bei Gift.</td><td>Das Grundhandbuch beschreibt die Auswirkungen nicht genauer.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">wird geschwächt</span></td><td>Du stehst unter einem Effekt, der Attribute entzieht (Drain Attribute).</td><td>Attribute sinken.</td><td>Der Zauber Heal Attributes.</td><td>—</td></tr>
+  <tr><td><span class="name">in kritischem Zustand</span></td><td>Deine Gesundheit ist niedrig. Die Porträtfarbe ist rot.</td><td>Du stirbst, wenn die Gesundheit 0 erreicht.</td><td>Die Heilung (Heal) im Tempel, Heilzauber oder -tränke oder Rasten (Lagern, ein gemietetes Zimmer).</td><td>—</td></tr>
+</table>
+
+<h2>Vorsorge</h2>
+<ul>
+  <li>Trage ein Heilmittel bei dir, bevor du es brauchst. Die Magiergilde verkauft Tränke gegen Krankheit und Gift. Wenn du zaubern kannst, kaufe Heilzauber oder erstelle sie im Spellmaker.</li>
+  <li>Steckst du dich in einem Verlies mit Krankheit oder Gift an und hast kein Heilmittel, gehe früh zum Ausgang und lass dich im Tempel einer nahen Stadt heilen.</li>
+  <li>Kehrt ein Attribut nach der Heilung nicht zurück, siehe „Wenn etwas schiefgeht (nach dem Symptom suchen)“ auf der Seite „Bekannte Fehler & Hinweise“.</li>
+</ul>
+
+<p class="src">Quellen: das Grundhandbuch (der Abschnitt „Schaden, Krankheiten, Flüche und anderes“, die Beschreibungen der Zaubereffekte, der Klassen und Rassen sowie die Porträtfarben im Nachtrag). Die Zustandsnamen sind die Wörter des Statusfensters des Spiels. Was das Grundhandbuch nicht behandelt (die Auswirkungen von Trunkenheit, ein Mittel gegen Verstummen), ist hier nicht beschrieben. Stand 2026-12.</p>
+
+</body>
+</html>

@@ -13,7 +13,14 @@ _ARM_RANGE_D2_OUT = 8
 _FIELD_JUDGE_RANGE = 1
 _DISARM_POLLS = 30
 _PENDING_POLLS = 15
-_ALLOWED_OWNERS = ('', OWNER) + tuple(sorted(PASSIVE_PANEL_OWNERS))
+_ALLOWED_OWNERS = ('', OWNER, 'trigger') + tuple(sorted(PASSIVE_PANEL_OWNERS))
+
+def _close_own_display(w) -> bool:
+    if not w._ui_router.clear_if_owner(OWNER):
+        return False
+    from normal_play.trigger_module import restore_last_trigger_display
+    restore_last_trigger_display(w)
+    return True
 
 def resolve_current_mif(w):
     cur = getattr(w, '_current_map_level', None)
@@ -340,12 +347,12 @@ def poll_lock_message_lifetime(w, *, b30: dict, band) -> None:
     if getattr(w, '_lock_msg_spoken_seen', False):
         w._lock_msg_spoken_seen = False
         w._lock_msg_open = False
-        if w._ui_router.clear_if_owner(OWNER):
+        if _close_own_display(w):
             _recog(_log, '錠前メッセージ: 表示終了（読み上げ終了）')
         return
     if band.seen is True and getattr(w, '_lock_msg_shown', None) is None:
         w._lock_msg_open = False
-        if w._ui_router.clear_if_owner(OWNER):
+        if _close_own_display(w):
             _recog(_log, '錠前メッセージ: 表示終了（ゲーム側の表示が消えた・読み上げなし）')
 
 def release_watch(w) -> None:

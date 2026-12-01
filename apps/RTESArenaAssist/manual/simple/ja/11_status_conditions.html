@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>状態異常</title>
+<style>
+body { font-family: "メイリオ", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>状態異常</h1>
+
+<p>病気・毒・呪い・麻痺など、キャラクターにかかる悪い状態の種類と、何が起きるか・どう治すかをまとめた頁です。</p>
+<p>状態の名前は、ゲームのステータスの窓に出る語と同じです。</p>
+
+<h2>状態の確かめ方</h2>
+<ul>
+  <li>ゲーム画面の顔の後ろの色で、おおまかな状態が分かります（下の表）。</li>
+  <li>正確な状態は、ゲーム画面の蛇の杖のアイコンか S キーで開くステータスの窓に「You are …」の行で出ます。</li>
+  <li>Assist のキャラクターシートでも、悪い状態を出せます（Assist の頁「ステータスのデザイン（キャラクターシート）」の condition_bad）。</li>
+</ul>
+<table>
+  <tr><th>顔の後ろの色</th><th>状態</th></tr>
+  <tr><td>水色</td><td>健康</td></tr>
+  <tr><td>赤</td><td>体力が大きく減っている</td></tr>
+  <tr><td>青</td><td>呪文や魔法の効果を受けている</td></tr>
+  <tr><td>緑</td><td>毒か、お酒（アルコール）の影響</td></tr>
+  <tr><td>黄</td><td>病気</td></tr>
+</table>
+
+<h2>悪い状態の一覧</h2>
+<table>
+  <tr><th>状態</th><th>何が起きるか</th><th>放っておくと</th><th>治し方</th><th>かからない</th></tr>
+  <tr><td><span class="name">病気</span></td><td>能力値（主に STR・AGI・SPD・END。病気によっては体力も）が少しずつ下がる。病気には多くの種類があり、どの能力値が下がるかは病気で違う。</td><td>下がった能力値か体力が 0 になると死ぬ。</td><td>神殿の「治療（Cure）」・病気を治すポーション・呪文の病気治療（Cure Disease）。</td><td>—</td></tr>
+  <tr><td><span class="name">毒</span></td><td>体力が少しずつ減る。</td><td>時間が経つと消える毒と、消えない毒がある。体力が 0 になると死ぬ。</td><td>神殿の「治療（Cure）」・毒を治すポーション・呪文の毒治療（Cure Poison）。治せない時は休んで体力を高く保つ。</td><td>バーバリアン</td></tr>
+  <tr><td><span class="name">呪い</span></td><td>INT・WIL・PER・LUC が下がる。</td><td>下がった能力値が 0 になると死ぬ。長く続くことはまれ。</td><td>神殿の「治療（Cure）」・呪文の呪い治療（Cure Curse）。</td><td>—</td></tr>
+  <tr><td><span class="name">麻痺</span></td><td>戦う・走ることができない。ポーションを飲む・呪文を唱えることはできる。</td><td>時間が経つと解ける。その間も敵は攻撃してくる。</td><td>麻痺を治すポーション・呪文の麻痺治療（Cure Paralyzation）。透明化（Invisibility）・聖域（Sanctuary）で敵に無視させて、解けるのを待つ手もある。</td><td>ハイエルフ・ナイト</td></tr>
+  <tr><td><span class="name">沈黙</span></td><td>呪文を唱えられない。魔法の品は使える。</td><td>効果の時間が過ぎると解ける。</td><td>時間が過ぎるのを待つ。</td><td>—</td></tr>
+  <tr><td><span class="name">酩酊</span></td><td>お酒（アルコール）の影響を受けている。顔の後ろの色は毒と同じ緑。</td><td>詳しい影響は、基本のマニュアルに書かれていない。</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">減退</span></td><td>能力値を吸い取る効果（Drain Attribute）を受けている。</td><td>能力値が下がる。</td><td>呪文の能力値回復（Heal Attributes）。</td><td>—</td></tr>
+  <tr><td><span class="name">瀕死</span></td><td>体力が残り少ない。顔の後ろの色は赤。</td><td>体力が 0 になると死ぬ。</td><td>神殿の「回復（Heal）」・回復の呪文・ポーション・休む（キャンプ・宿の部屋）。</td><td>—</td></tr>
+</table>
+
+<h2>備え</h2>
+<ul>
+  <li>治す手段を先に持っておく。魔術師ギルドで病気・毒を治すポーションを買える。呪文を使えるなら、治す呪文を買うかスペルメーカーで作る。</li>
+  <li>ダンジョンで病気や毒にかかり治す手段が無い時は、早めに出口を目指し、近くの街の神殿で治す。</li>
+  <li>治しても下がった能力値が戻らない時の直し方は、頁「既知の不具合と注意点」の「困った時（症状から探す）」にある。</li>
+</ul>
+
+<p class="src">出典: 基本のマニュアル（「ダメージ・病気・呪い・その他」の節、呪文の効果の説明、クラスと種族の説明、追補の顔の後ろの色）。状態の名前はゲームのステータスの窓の語。基本のマニュアルに書かれていないこと（酩酊の影響・沈黙を治す手段）は書いていない。2026-12 時点。</p>
+
+</body>
+</html>

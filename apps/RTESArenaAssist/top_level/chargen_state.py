@@ -306,14 +306,13 @@ def _poll_detect_attrs_screen_loaded(w, chargen_state: int) -> None:
         raw = w._analyzer.read_bytes(w._anchor + SCREEN_IMG_OFFSET, SCREEN_IMG_MAXLEN)
         img = raw.split(b'\x00', 1)[0].decode('ascii', errors='replace').upper()
         dlg = w._analyzer.read_bytes(w._anchor + OFF_DIALOG_FLAG, 1)[0]
-        faea = w._analyzer.read_bytes(w._anchor + OFF_AUX_OBS_FAEA, 1)[0]
     except (OSError, AttributeError, IndexError):
         return
     if img not in PAPERDOLL_IMGS:
         return
-    if dlg != 0 or faea == 148:
+    if dlg != 0:
         w._chargen_in_advice = False
-        _fire_distribute_points(w, chargen_state, source='attrs_screen_loaded(img=%s,dlg=0x%02X,faea=0x%02X)' % (img, dlg, faea))
+        _fire_distribute_points(w, chargen_state, source='attrs_screen_loaded(img=%s,dlg=0x%02X)' % (img, dlg))
 
 def _poll_detect_questions(w) -> int:
     try:
@@ -488,7 +487,7 @@ def _poll_diagnostics(w, chargen_state: int, new_modal_kind: str | None) -> None
             _log_hash = (chargen_state, _img_lr, _bonus_lr, _npc_lr, _b131_lr, _dlg_lr, _ph_b0, _ph_b1, _ph_b2, _aux1_lr, _aux2_lr, _aux3_lr, _aux_faea, _race_cg, _race_pl, _face_cn, w._chargen_method_window, w._chargen_10q_displayed, w._chargen_in_advice, w._chargen_goyenow_displayed, w._chargen_distribute_displayed, w._chargen_choose_attrs_displayed, new_modal_kind if w._chargen_attrs_phase_seen else None, w._chargen_appearance_displayed, w._chargen_opening_displayed, w._chargen_explanation_active)
             if w._chargen_attrs_phase_log_prev != _log_hash:
                 w._chargen_attrs_phase_log_prev = _log_hash
-                recog(_log, 'chargen_diagnostics: state=0x%02X img=%s bonus=%d npc=%r b131=%r dlg=0x%02X ph845/6/7=0x%02X/0x%02X/0x%02X aux8F6E=0x%02X aux8F74=0x%02X aux8F7A=0x%02X auxFAEA=0x%02X race_cg=%d race_pl=%d face_cn=%d method=%s 10q=%s advice=%s goyenow=%s distribute=%s choose=%s modal=%s explain=%s appearance=%s opening=%s anchor=%s', chargen_state, _img_lr, _bonus_lr, _npc_lr, _b131_lr, _dlg_lr, _ph_b0, _ph_b1, _ph_b2, _aux1_lr, _aux2_lr, _aux3_lr, _aux_faea, _race_cg, _race_pl, _face_cn, w._chargen_method_window, w._chargen_10q_displayed, w._chargen_in_advice, w._chargen_goyenow_displayed, w._chargen_distribute_displayed, w._chargen_choose_attrs_displayed, new_modal_kind or 'none' if w._chargen_attrs_phase_seen else 'n/a', w._chargen_explanation_active or 'none', w._chargen_appearance_displayed, w._chargen_opening_displayed, '0x%02X' % w._chargen_attrs_state_anchor if w._chargen_attrs_state_anchor is not None else 'None')
+                _log.info('chargen_diagnostics: state=0x%02X img=%s bonus=%d npc=%r b131=%r dlg=0x%02X ph845/6/7=0x%02X/0x%02X/0x%02X aux8F6E=0x%02X aux8F74=0x%02X aux8F7A=0x%02X auxFAEA=0x%02X race_cg=%d race_pl=%d face_cn=%d method=%s 10q=%s advice=%s goyenow=%s distribute=%s choose=%s modal=%s explain=%s appearance=%s opening=%s anchor=%s', chargen_state, _img_lr, _bonus_lr, _npc_lr, _b131_lr, _dlg_lr, _ph_b0, _ph_b1, _ph_b2, _aux1_lr, _aux2_lr, _aux3_lr, _aux_faea, _race_cg, _race_pl, _face_cn, w._chargen_method_window, w._chargen_10q_displayed, w._chargen_in_advice, w._chargen_goyenow_displayed, w._chargen_distribute_displayed, w._chargen_choose_attrs_displayed, new_modal_kind or 'none' if w._chargen_attrs_phase_seen else 'n/a', w._chargen_explanation_active or 'none', w._chargen_appearance_displayed, w._chargen_opening_displayed, '0x%02X' % w._chargen_attrs_state_anchor if w._chargen_attrs_state_anchor is not None else 'None')
         except Exception:
             pass
 

@@ -11,6 +11,8 @@ _RESULT_INTENT_HINT_OFFSET = 44470
 _RESULT_INTENT_HEAL_VALUE = 133
 _RESULT_INTENT_CURE_VALUE = 243
 _RESULT_INTENT_MENU_VALUE = 170
+_RESULT_INTENT_CURE_LIST_VALUE = 116
+_NO_RESULT_TEXT_INTENT_VALUES = frozenset({_RESULT_INTENT_MENU_VALUE, _RESULT_INTENT_CURE_LIST_VALUE})
 
 def _result_episode_signature(edge_sig, p8f6e):
     if edge_sig is None and p8f6e is None:
@@ -189,11 +191,18 @@ def poll_temple_reply_unit(w, *, shop_state, temple_active_now: bool, temple_jus
         reset_temple_reply_on_stop(w)
     owns = not entry_handled and context
     handled = False
-    if owns:
+    if owns and (not _cure_list_front_this_poll(w)):
         handled = poll_temple_dialog(w, temple_active=True, temple_just_started=temple_just_started or (by_menu and (not prev)), img_name=img_name, shop_menu_visible=shop_menu_visible, menu_foreground=bool(getattr(w, '_temple_menu_fg', False)), popup_foreground=bool(getattr(w, '_temple_popup_fg', False)))
     w._temple_dialog_context_prev = context
     log_temple_view_diagnostics(w, shop_state=shop_state, img_name=img_name, area=area)
     return (owns, handled)
+
+def _cure_list_front_this_poll(w) -> bool:
+    seq_kind = getattr(w, '_temple_view_poll_kind', None)
+    if not seq_kind:
+        return False
+    seq, kind = seq_kind
+    return seq is not None and seq == getattr(w, '_poll_seq', None) and (kind == 'cure')
 
 def reset_temple_dialog_state(w) -> None:
     _reset_state(w)
@@ -292,7 +301,9 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
             p = f'0x{_p8f6e:04X}' if isinstance(_p8f6e, int) else '?'
             sp = f'0x{_surface_ptr:04X}' if isinstance(_surface_ptr, int) else '?'
             ih = f'0x{_intent_hint_value:02X}/{_result_intent}' if isinstance(_intent_hint_value, int) else '?'
-            _recog(_log, 'temple_dialog: gate=%s 8F6E=%s surf=%s intent=%s edge=%s view=%s phase=%s menu_fg=%s popup_fg=%s ep=%d armed=%s img=%r outcome=%s cands=[%s]', g, p, sp, ih, edge_sig, getattr(view, 'kind', ''), phase, bool(menu_foreground), bool(popup_foreground), episode, armed, img, outcome, cset)
+            from temple_dialog_reader import read_text_cursors
+            cur = '/'.join((f'0x{v:04X}' for v in read_text_cursors(w._analyzer, w._anchor)))
+            _recog(_log, 'temple_dialog: gate=%s 8F6E=%s surf=%s intent=%s edge=%s view=%s phase=%s menu_fg=%s popup_fg=%s ep=%d armed=%s img=%r cursor(FAB8/FABE)=%s outcome=%s cands=[%s]', g, p, sp, ih, edge_sig, getattr(view, 'kind', ''), phase, bool(menu_foreground), bool(popup_foreground), episode, armed, img, cur, outcome, cset)
         except Exception:
             pass
     transients = [c for c in candidates if is_transient_priest_text(c.text)]
@@ -362,7 +373,7 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
     chosen = None
     reason = ''
     new_episode = False
-    if phase == 'result' and _intent_hint_value == _RESULT_INTENT_MENU_VALUE:
+    if phase == 'result' and _intent_hint_value in _NO_RESULT_TEXT_INTENT_VALUES:
         pass
     elif phase in ('result', 'select_input') and no_money is not None:
         chosen, reason, new_episode = (no_money, 'no_money', current_text != no_money.text)
@@ -407,8 +418,7 @@ def poll_temple_dialog(w, *, temple_active: bool, temple_just_started: bool, img
     elif popup_foreground and residual_cp:
         chosen, reason = (_rank(residual_cp)[0], 'popup_present_cp')
     elif popup_foreground and transients:
-        chosen = _rank(transients)[0]
-        reason, new_episode = ('popup_transient', _is_new(chosen))
+        chosen, reason = (_rank(transients)[0], 'popup_transient')
     now_by_offset = dict(getattr(w, '_temple_dialog_text_by_offset', {}))
     for c in candidates:
         now_by_offset[c.source_offset] = c.text

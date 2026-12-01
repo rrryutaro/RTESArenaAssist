@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Alterazioni di stato</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Alterazioni di stato</h1>
+
+<p>Gli stati negativi che il personaggio può subire — malattia, veleno, maledizione, paralisi e altri —, cosa provocano e come curarli.</p>
+<p>I nomi sono le stesse parole usate dalla finestra di stato del gioco.</p>
+
+<h2>Come controllare il tuo stato</h2>
+<ul>
+  <li>Il colore dietro il ritratto nella schermata di gioco dà un'idea approssimativa (vedi tabella).</li>
+  <li>Lo stato esatto compare come riga «You are …» nella finestra di stato, che si apre con l'icona del bastone con il serpente o con il tasto S.</li>
+  <li>Anche la scheda del personaggio di Assist può mostrare gli stati negativi (condition_bad nella pagina di Assist «Design dello stato (schede del personaggio)»).</li>
+</ul>
+<table>
+  <tr><th>Colore dietro il ritratto</th><th>Stato</th></tr>
+  <tr><td>Acquamarina</td><td>In salute</td></tr>
+  <tr><td>Rosso</td><td>Salute molto ridotta</td></tr>
+  <tr><td>Blu</td><td>Sotto un incantesimo o effetto magico</td></tr>
+  <tr><td>Verde</td><td>Veleno o alcol</td></tr>
+  <tr><td>Giallo</td><td>Malattia</td></tr>
+</table>
+
+<h2>Stati negativi</h2>
+<table>
+  <tr><th>Stato</th><th>Cosa succede</th><th>Se non curato</th><th>Come curarlo</th><th>Immuni</th></tr>
+  <tr><td><span class="name">malato</span></td><td>Gli attributi (soprattutto STR, AGI, SPD ed END; per alcune malattie anche la salute) calano poco a poco. Le malattie sono molte e gli attributi colpiti dipendono dalla malattia.</td><td>Muori se un attributo ridotto o la salute arriva a 0.</td><td>La cura (Cure) del tempio, una pozione contro le malattie o l'incantesimo Cure Disease.</td><td>—</td></tr>
+  <tr><td><span class="name">avvelenato</span></td><td>La salute cala poco a poco.</td><td>Alcuni veleni svaniscono col tempo, altri no. Muori se la salute arriva a 0.</td><td>La cura (Cure) del tempio, una pozione contro il veleno o l'incantesimo Cure Poison. Se non puoi curarlo, riposa e tieni alta la salute.</td><td>Barbaro</td></tr>
+  <tr><td><span class="name">maledetto</span></td><td>Calano INT, WIL, PER e LUC.</td><td>Muori se un attributo ridotto arriva a 0. Le maledizioni raramente durano a lungo.</td><td>La cura (Cure) del tempio o l'incantesimo Cure Curse.</td><td>—</td></tr>
+  <tr><td><span class="name">paralizzato</span></td><td>Non puoi combattere né correre. Puoi ancora bere pozioni e lanciare incantesimi.</td><td>Passa col tempo. Nel frattempo i nemici continuano ad attaccare.</td><td>Una pozione contro la paralisi o l'incantesimo Cure Paralyzation. Invisibility o Sanctuary possono far sì che i nemici ti ignorino finché passa.</td><td>Alto Elfo, Cavaliere</td></tr>
+  <tr><td><span class="name">silenziato</span></td><td>Non puoi lanciare incantesimi. Gli oggetti magici funzionano ancora.</td><td>Finisce quando scade la durata dell'effetto.</td><td>Attendere che scada la durata.</td><td>—</td></tr>
+  <tr><td><span class="name">ubriaco</span></td><td>Sei sotto l'effetto dell'alcol. Il colore del ritratto è verde, come per il veleno.</td><td>Il manuale di base non descrive gli effetti in dettaglio.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">in fase di prosciugamento</span></td><td>Subisci un effetto che prosciuga gli attributi (Drain Attribute).</td><td>Gli attributi calano.</td><td>L'incantesimo Heal Attributes.</td><td>—</td></tr>
+  <tr><td><span class="name">in condizioni critiche</span></td><td>La salute è bassa. Il colore del ritratto è rosso.</td><td>Muori se la salute arriva a 0.</td><td>La guarigione (Heal) del tempio, incantesimi o pozioni di guarigione, o riposare (accamparsi, una stanza in affitto).</td><td>—</td></tr>
+</table>
+
+<h2>Preparati</h2>
+<ul>
+  <li>Porta con te un rimedio prima di averne bisogno. La Gilda dei Maghi vende pozioni contro malattie e veleni. Se sai lanciare incantesimi, compra incantesimi di cura o creali allo Spellmaker.</li>
+  <li>Se contrai una malattia o un veleno in un dungeon senza rimedi, dirigiti presto verso l'uscita e fatti curare al tempio di una città vicina.</li>
+  <li>Se un attributo non torna dopo la cura, vedi «Se qualcosa va storto (cerca il sintomo)» nella pagina «Bug noti e avvertenze».</li>
+</ul>
+
+<p class="src">Fonti: il manuale di base (la sezione «Danni, malattie, maledizioni e altro», le descrizioni degli effetti degli incantesimi, delle classi e delle razze, e i colori del ritratto dell'addendum). I nomi degli stati sono le parole della finestra di stato del gioco. Ciò che il manuale di base non tratta (gli effetti dell'ubriachezza, un modo per curare il silenzio) non è descritto qui. Aggiornato a 2026-12.</p>
+
+</body>
+</html>

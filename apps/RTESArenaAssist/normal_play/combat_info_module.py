@@ -142,6 +142,7 @@ def _sentence_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_n
             return '\n'.join((defeated, _message('experience', xp=event.experience_gain)))
         return defeated
     return _message('experience', xp=event.experience_gain)
+_UNATTRIBUTED_PLAYER_DAMAGE_GROUP = 'combat:player'
 
 def _compact_events(events) -> list[CombatEvent]:
     source = list(events)
@@ -153,15 +154,23 @@ def _compact_events(events) -> list[CombatEvent]:
             compact.append(event)
     return compact
 
-def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defeated_damage: bool=False) -> tuple[SpeechCue, ...]:
+def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defeated_damage: bool=False, battle_over: bool=False) -> tuple[SpeechCue, ...]:
     cues: list[SpeechCue] = []
+    player_damage_canceled = False
     kind_to_category = {'enemy_encountered': 'encounter', 'enemy_damage': 'enemy_damage', 'player_damage': 'player_damage', 'experience': 'experience'}
     compact_events = _compact_events(events)
     defeated_keys: set[tuple[int, tuple[int, int, int, int]]] = set()
     for event in compact_events:
-        group = f'combat:{event.enemy.slot}:{event.enemy.identity}' if event.enemy is not None else None
+        if event.enemy is not None:
+            group = f'combat:{event.enemy.slot}:{event.enemy.identity}'
+        elif event.kind == 'player_damage':
+            group = _UNATTRIBUTED_PLAYER_DAMAGE_GROUP
+        else:
+            group = None
         if event.kind != 'enemy_defeated':
             if event.kind in ('enemy_damage', 'player_damage') and event.enemy is not None and ((event.enemy.slot, event.enemy.identity) in defeated_keys):
+                continue
+            if event.kind == 'player_damage' and event.enemy is None and player_damage_canceled:
                 continue
             category = kind_to_category.get(event.kind)
             if category and categories.get(category, True):
@@ -175,6 +184,9 @@ def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defea
         if skip_this_defeat:
             defeated_keys.add((event.enemy.slot, event.enemy.identity))
             cues.append(SpeechCue('', cancel_group=group))
+            if battle_over:
+                player_damage_canceled = True
+                cues.append(SpeechCue('', cancel_group=_UNATTRIBUTED_PLAYER_DAMAGE_GROUP))
         if event.amount and categories.get('enemy_damage', True) and (not skip_this_defeat):
             cues.append(SpeechCue(_message('enemy_damage', name=name, damage=event.amount, hp=0, max_hp=event.enemy.max_hp, level=event.enemy.level), group=group))
         if categories.get('defeated', True):
@@ -401,7 +413,7 @@ class CombatInfoController:
         show_tab = bool(tab_mode != 'none' and show_lifetime)
         show_panel = bool(panel_enabled and show_lifetime and view and view.history and (speech_pending or (self._last_event_at is not None and time.monotonic() - self._last_event_at < _PANEL_IDLE_SECONDS)))
         latest = view.latest_event if view is not None else None
-        speech_cues = _speech_cues(view.events, enemy_names=enemy_names, categories=tts_categories, skip_defeated_damage=skip_defeated_damage) if latest is not None and tts_enabled else ()
+        speech_cues = _speech_cues(view.events, enemy_names=enemy_names, categories=tts_categories, skip_defeated_damage=skip_defeated_damage, battle_over=bool(view is not None and (not alive))) if latest is not None and tts_enabled else ()
         speech_text = '\n'.join((cue.text for cue in speech_cues if cue.text))
         speak = bool(speech_cues)
         if not show_tab and (not show_panel) and (not speak):

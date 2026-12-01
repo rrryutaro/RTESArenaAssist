@@ -23,6 +23,7 @@ class TempleNode(FacilityNode):
         view = classify_temple_view(w, shop_state=shop_state, shop_img_name=shop_img_name)
         w._temple_view_l4_visible = bool(view.l4_visible)
         w._temple_view_l4_kind = view.l4_kind
+        w._temple_view_poll_kind = (getattr(w, '_poll_seq', None), view.l4_kind)
         return view
 
     def render(self, w, *, view=None, shop_state=None, shop_img_name: str='', top_level_state: str='', **_ctx):

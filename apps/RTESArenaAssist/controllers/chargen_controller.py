@@ -141,6 +141,9 @@ class ChargenController:
         if not text:
             _log.debug('chargen: post-chargen opening not yet written')
             return False
+        if '%pc' in text:
+            _log.debug('chargen: post-chargen opening without the name yet')
+            return False
         if text == w._chargen_opening_text_prev:
             return True
         w._chargen_opening_text_prev = text

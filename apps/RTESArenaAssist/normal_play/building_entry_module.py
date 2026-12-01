@@ -9,6 +9,9 @@ _NON_ENTRY_XMI_IMGS = ENTRY_NON_XMI_IMGS
 _ENTRY_CIF_IMGS = ENTRY_CIF_IMGS
 OWNER = 'building_entry'
 
+def entry_message_open(family_is_entry: bool, text_shown: bool) -> bool:
+    return bool(family_is_entry) and bool(text_shown)
+
 def begin_entry_episode(w) -> None:
     w._building_entry_pending = True
     w._building_entry_msg_buf_written = False
@@ -260,8 +263,7 @@ def poll_building_entry(w, *, building_entry_active: bool, entry_phase_prev: boo
         end_entry_episode(w)
         if _pushed:
             w._ui_router.notify_display_unit_closed(OWNER)
-        if w._ui_router.is_owner(OWNER):
-            w._ui_router.release_if_owner(OWNER)
-            _log.info("panel_owner -> '' (entry phase exited)")
+        if w._ui_router.clear_if_owner(OWNER, notify_close=False):
+            _log.info("panel_owner -> '' (entry message closed)")
     return entry_handled
-__all__ = ['OWNER', 'begin_entry_episode', 'end_entry_episode', 'note_msg_buf_written', 'building_entry_active_for_poll', 'poll_building_entry', 'should_poll_building_entry']
+__all__ = ['OWNER', 'entry_message_open', 'begin_entry_episode', 'end_entry_episode', 'note_msg_buf_written', 'building_entry_active_for_poll', 'poll_building_entry', 'should_poll_building_entry']

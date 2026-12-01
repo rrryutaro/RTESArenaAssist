@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Altérations d'état</title>
+<style>
+body { font-family: "Segoe UI", sans-serif; font-size: 13px; background: #0d1b2a; color: #c9d1e0; margin: 0; padding: 16px; line-height: 22px; }
+h1 { font-size: 17px; color: #7ec8e3; border-bottom: 1px solid #1e3a4a; padding-bottom: 6px; margin-bottom: 14px; }
+h2 { font-size: 14px; color: #a0c4d8; margin-top: 20px; margin-bottom: 4px; }
+p { margin: 0 0 8px 0; }
+ul, ol { margin: 4px 0 10px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px 0; }
+th { background: #1c2e3f; color: #7ec8e3; padding: 4px 8px; text-align: left; border: 1px solid #1e3a4a; font-size: 12px; }
+td { padding: 4px 8px; border: 1px solid #1e3a4a; font-size: 12px; vertical-align: top; }
+tr:nth-child(even) { background: #111e2c; }
+.name { color: #ffcf7a; font-weight: bold; }
+.ng { color: #ff8a8a; font-weight: bold; }
+.src { color: #8090a0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Altérations d'état</h1>
+
+<p>Les états néfastes que peut subir votre personnage — maladie, poison, malédiction, paralysie, etc. —, leurs effets et la façon de les soigner.</p>
+<p>Les noms sont les mêmes mots que ceux de la fenêtre d'état du jeu.</p>
+
+<h2>Vérifier votre état</h2>
+<ul>
+  <li>La couleur derrière le portrait sur l'écran de jeu donne une idée approximative (voir le tableau).</li>
+  <li>L'état exact apparaît sous forme d'une ligne « You are … » dans la fenêtre d'état, ouverte avec l'icône du bâton au serpent ou la touche S.</li>
+  <li>La feuille de personnage d'Assist peut aussi afficher les états néfastes (condition_bad sur la page Assist « Designs de statut (fiches de personnage) »).</li>
+</ul>
+<table>
+  <tr><th>Couleur derrière le portrait</th><th>État</th></tr>
+  <tr><td>Turquoise</td><td>En bonne santé</td></tr>
+  <tr><td>Rouge</td><td>Santé fortement réduite</td></tr>
+  <tr><td>Bleu</td><td>Sous l'effet d'un sort ou d'un effet magique</td></tr>
+  <tr><td>Vert</td><td>Poison ou alcool</td></tr>
+  <tr><td>Jaune</td><td>Maladie</td></tr>
+</table>
+
+<h2>États néfastes</h2>
+<table>
+  <tr><th>État</th><th>Effet</th><th>Si on ne fait rien</th><th>Soin</th><th>Immunisés</th></tr>
+  <tr><td><span class="name">malade</span></td><td>Les attributs (surtout STR, AGI, SPD et END ; pour certaines maladies, la santé aussi) baissent peu à peu. Il existe de nombreuses maladies et les attributs touchés dépendent de la maladie.</td><td>Vous mourez si un attribut réduit ou la santé tombe à 0.</td><td>Le soin (Cure) du temple, une potion contre les maladies ou le sort Cure Disease.</td><td>—</td></tr>
+  <tr><td><span class="name">empoisonné</span></td><td>La santé baisse peu à peu.</td><td>Certains poisons se dissipent avec le temps, d'autres non. Vous mourez si la santé tombe à 0.</td><td>Le soin (Cure) du temple, une potion contre le poison ou le sort Cure Poison. Si vous ne pouvez pas le soigner, reposez-vous et gardez une santé élevée.</td><td>Barbare</td></tr>
+  <tr><td><span class="name">maudit</span></td><td>INT, WIL, PER et LUC baissent.</td><td>Vous mourez si un attribut réduit tombe à 0. Les malédictions durent rarement longtemps.</td><td>Le soin (Cure) du temple ou le sort Cure Curse.</td><td>—</td></tr>
+  <tr><td><span class="name">paralysé</span></td><td>Vous ne pouvez ni combattre ni courir. Vous pouvez encore boire des potions et lancer des sorts.</td><td>Elle se dissipe avec le temps. Les ennemis continuent d'attaquer pendant ce temps.</td><td>Une potion contre la paralysie ou le sort Cure Paralyzation. Invisibility ou Sanctuary peuvent pousser les ennemis à vous ignorer jusqu'à ce qu'elle se dissipe.</td><td>Haut-Elfe, Chevalier</td></tr>
+  <tr><td><span class="name">réduit au silence</span></td><td>Vous ne pouvez pas lancer de sorts. Les objets magiques fonctionnent toujours.</td><td>Il prend fin quand la durée de l'effet est écoulée.</td><td>Attendre la fin de la durée.</td><td>—</td></tr>
+  <tr><td><span class="name">ivre</span></td><td>Vous êtes sous l'emprise de l'alcool. La couleur du portrait est verte, comme pour le poison.</td><td>Le manuel de base ne décrit pas les effets en détail.</td><td>—</td><td>—</td></tr>
+  <tr><td><span class="name">en cours de drainage</span></td><td>Vous subissez un effet qui draine les attributs (Drain Attribute).</td><td>Les attributs baissent.</td><td>Le sort Heal Attributes.</td><td>—</td></tr>
+  <tr><td><span class="name">dans un état critique</span></td><td>Votre santé est basse. La couleur du portrait est rouge.</td><td>Vous mourez si la santé tombe à 0.</td><td>Le soin (Heal) du temple, des sorts ou potions de soin, ou le repos (camper, une chambre louée).</td><td>—</td></tr>
+</table>
+
+<h2>Se préparer</h2>
+<ul>
+  <li>Ayez un remède sur vous avant d'en avoir besoin. La Guilde des mages vend des potions contre les maladies et le poison. Si vous lancez des sorts, achetez des sorts de soin ou créez-les au Spellmaker.</li>
+  <li>Si vous attrapez une maladie ou un poison dans un donjon sans remède, dirigez-vous tôt vers la sortie et faites-vous soigner au temple d'une ville proche.</li>
+  <li>Si un attribut ne revient pas après un soin, voir « En cas de problème (chercher par symptôme) » sur la page « Bogues connus et précautions ».</li>
+</ul>
+
+<p class="src">Sources : le manuel de base (la section « Dégâts, maladies, malédictions et autres », les descriptions des effets de sort, des classes et des races, et les couleurs du portrait de l'addendum). Les noms des états sont les mots de la fenêtre d'état du jeu. Ce que le manuel de base ne traite pas (les effets de l'ivresse, un moyen de guérir le silence) n'est pas décrit ici. État au 2026-12.</p>
+
+</body>
+</html>

@@ -1,6 +1,10 @@
 from __future__ import annotations
 import logging
+import time
 _log = logging.getLogger('pregame_render')
+
+def _now() -> float:
+    return time.monotonic()
 
 def show_startup_intro(w, img_name: str) -> None:
     from intro_texts import STARTUP_PAGE_IDS, STARTUP_PAGE_ORDER, source_text, display_text
@@ -12,6 +16,7 @@ def show_startup_intro(w, img_name: str) -> None:
     if not getattr(w, '_startup_intro_prewarmed', False):
         from tts_prewarm import prewarm_fixed_sequence
         prewarm_fixed_sequence(w, [all_ja], '_startup_intro_prewarmed')
+    _enter_opening_page(w, img_name)
     w._set_chargen_ui_state(True)
     w._ui_router.update_translation('pregame_startup_intro', slide_en, slide_ja, **_intro_page_args(w, all_en, all_ja, layout_attr='_startup_layout_pushed', speech_attr='_startup_intro_speech_declared'))
 
@@ -32,6 +37,40 @@ def _startup_last_page_img() -> str:
     last = STARTUP_PAGE_ORDER[-1]
     return next((img for img, page_id in STARTUP_PAGE_IDS.items() if page_id == last))
 _STARTUP_INTRO_OWNER = 'pregame_startup_intro'
+_STARTUP_AUTO_ADVANCE_MIN_SEC = 20.0
+_KEY_CANDIDATE_OFFSETS = (44108, 44212)
+
+def _read_key_candidates(w):
+    try:
+        return tuple((w._analyzer.read_bytes(w._anchor + off, 1)[0] for off in _KEY_CANDIDATE_OFFSETS))
+    except Exception:
+        return None
+
+def _fmt_keys(keys) -> str:
+    if keys is None:
+        return '-'
+    return '/'.join((f'0x{v:02X}' for v in keys))
+
+def _enter_opening_page(w, img_name: str) -> None:
+    _leave_opening_page(w, img_name)
+    w._startup_page_entry = (img_name, _now(), _read_key_candidates(w))
+
+def _leave_opening_page(w, next_img: str):
+    entry = getattr(w, '_startup_page_entry', None)
+    w._startup_page_entry = None
+    if not entry:
+        return None
+    page, t0, keys_in = entry
+    stay = _now() - t0
+    from assist_log import recog
+    recog(_log, f'opening page: {page} -> {next_img} stay={stay:.1f}s keys(+0xAC4C/+0xACB4) in={_fmt_keys(keys_in)} out={_fmt_keys(_read_key_candidates(w))}')
+    return (page, stay)
+
+def _opening_ran_to_end(prev_img: str, left) -> bool:
+    if prev_img != _startup_last_page_img() or not left:
+        return False
+    page, stay = left
+    return page == prev_img and stay >= _STARTUP_AUTO_ADVANCE_MIN_SEC
 
 def _startup_intro_still_speaking(w) -> bool:
     try:
@@ -44,7 +83,9 @@ def show_menu_screen(w, prev_img: str='') -> None:
         w._chargen._reset_chargen_state_for_restart(reason='title screen entered (MENU.IMG)')
     except (AttributeError, RuntimeError) as exc:
         _log.debug('chargen reset on MENU.IMG skipped: %s', exc)
-    if prev_img == _startup_last_page_img() and _startup_intro_still_speaking(w):
+    from screen_img_signals import MAIN_MENU_IMG
+    left = _leave_opening_page(w, MAIN_MENU_IMG)
+    if _opening_ran_to_end(prev_img, left) and _startup_intro_still_speaking(w):
         w._pregame_menu_pending = True
         from assist_log import recog
         recog(_log, 'title menu waits for the opening speech to end')

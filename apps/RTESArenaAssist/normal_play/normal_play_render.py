@@ -247,7 +247,7 @@ def _store_surface_now(w) -> bool:
     from store_surface import store_surface_now
     return store_surface_now(w)
 
-def _poll_dialog_unit_dispatch(w, *, in_interior, msg_buf, npc_dialog, _npc_dialog_changed, _npc_phase_raw, _img_name_now, _building_entry_active, _entry_phase_prev, _shop_state, _shop_img_name, _shop_menu_visible, _shop_buy_active, _facility_active_now, _poll_hierarchy_area, _negot_handled, _active_tmpl_handled, _inventory_screen=False, _b30=None):
+def _poll_dialog_unit_dispatch(w, *, in_interior, msg_buf, npc_dialog, _npc_dialog_changed, _npc_phase_raw, _img_name_now, _building_entry_active, _entry_phase_prev, _shop_state, _shop_img_name, _shop_menu_visible, _shop_buy_active, _facility_active_now, _poll_hierarchy_area, _negot_handled, _active_tmpl_handled, _inventory_screen=False, _b30=None, _msg_popup_open=None):
     from arena_bridge import NPC_PHASE_BUILDING_ENTRY, NPC_PHASE_RESPONDING, NPC_PHASE_IDLE, NPC_PHASE_ASKING
     from normal_play.building_entry_module import poll_building_entry as _poll_building_entry
     from normal_play.npc_message_module import poll_npc_message_popup_lifetime as _poll_npc_message_popup_lifetime, poll_travel_event_lifecycle as _poll_travel_event_lifecycle
@@ -265,8 +265,10 @@ def _poll_dialog_unit_dispatch(w, *, in_interior, msg_buf, npc_dialog, _npc_dial
     _npc_message_popup_closed = _poll_npc_message_popup_lifetime(w, popup_frame=_popup_frame, popup_frame_drawn=_popup_frame_drawn, screen_img=_img_name_now)
     _travel_event_active = _poll_travel_event_lifecycle(w, npc_dialog=npc_dialog, screen_img=_img_name_now, facility_active_now=_facility_active_now)
     _dungeon_splash_active = _poll_dungeon_splash_lifecycle(w, screen_img=_img_name_now, facility_active_now=_facility_active_now)
-    _phase_overlay = _npc_phase_raw in (NPC_PHASE_BUILDING_ENTRY, NPC_PHASE_RESPONDING)
-    _menu_overlay = in_interior and _img_name_now == INTERIOR_MENU_IMG and (_npc_phase_raw not in (NPC_PHASE_IDLE, NPC_PHASE_ASKING))
+    if _msg_popup_open is None:
+        _msg_popup_open = _npc_phase_raw == NPC_PHASE_BUILDING_ENTRY
+    _phase_overlay = _msg_popup_open or _npc_phase_raw == NPC_PHASE_RESPONDING
+    _menu_overlay = in_interior and _img_name_now == INTERIOR_MENU_IMG and (_msg_popup_open or _npc_phase_raw not in (NPC_PHASE_IDLE, NPC_PHASE_ASKING, NPC_PHASE_BUILDING_ENTRY))
     _npc_overlay_active = (_phase_overlay or _menu_overlay) and (not _building_entry_active) and (not _shop_buy_active) and (not _shop_menu_visible)
     _npc_overlay_active_prev = getattr(w, '_npc_overlay_active_prev', False)
     w._npc_overlay_active_prev = _npc_overlay_active

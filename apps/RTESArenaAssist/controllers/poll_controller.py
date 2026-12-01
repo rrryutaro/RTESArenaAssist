@@ -887,10 +887,14 @@ def _poll_read_game_state(w):
 
 def _poll_read_npc_phase_and_img(w):
     try:
-        from active_template_reader import read_current_text_pointer
-        _foreground_ptr_early = read_current_text_pointer(w._analyzer, w._anchor)
+        from active_template_reader import CURRENT_TEXT_PTR_OFFSET
+        _pair_raw = w._analyzer.read_bytes(w._anchor + CURRENT_TEXT_PTR_OFFSET, 4)
     except Exception:
-        _foreground_ptr_early = None
+        _pair_raw = b''
+    _foreground_ptr_early = _pair_raw[0] | _pair_raw[1] << 8 if _pair_raw and len(_pair_raw) >= 2 else None
+    w._foreground_aux_early = _pair_raw[2] | _pair_raw[3] << 8 if _pair_raw and len(_pair_raw) >= 4 else None
+    from active_template_reader import foreground_text_shown
+    w._foreground_text_shown_early = foreground_text_shown(w._foreground_aux_early)
     _npc_phase_early = _foreground_ptr_early >> 8 & 255 if isinstance(_foreground_ptr_early, int) else None
     w._npc_phase = _npc_phase_early
     try:
@@ -1280,7 +1284,7 @@ def _poll_read_c1_axis_and_b30(w, *, _top_is_normal_play, _poll_hierarchy_area, 
         _release_c1_dialog_axis(w)
     w._c1_dialog_axis_now = _c1_dialog_axis_now
     if _top_is_normal_play:
-        _b30 = _compute_b30_state(w, in_gameplay=_in_gameplay_now, c_area=_poll_hierarchy_area, c1_axis=_c1_dialog_axis_now, img_name=_img_name_early_upper, fg_ptr=_foreground_ptr_early)
+        _b30 = _compute_b30_state(w, in_gameplay=_in_gameplay_now, c_area=_poll_hierarchy_area, c1_axis=_c1_dialog_axis_now, img_name=_img_name_early_upper, fg_ptr=_foreground_ptr_early, fg_text_shown=bool(getattr(w, '_foreground_text_shown_early', True)))
     else:
         _b30 = _idle_b30_state(w)
     return _b30
@@ -1365,7 +1369,7 @@ def _poll_display_phase(w, *, _active_facility_name, _b30, _combat_map_result, _
             _log.exception('translation_feed.on_screen_context failed')
     from top_level.chargen_state import poll as _poll_chargen
     _poll_chargen(w)
-    _passive_display_allowed = ui_router.passive_display_allowed() if ui_router is not None else True
+    _passive_display_allowed = ui_router.arena_overlay_allowed() if ui_router is not None else True
     _arena_overlay_gameplay = bool(_top_is_normal_play and _b30.get('in_gameplay') and (not getattr(w, '_travel_l4_active', False)) and (not _facility_surface_front) and (not getattr(w, '_npc_conversation_active', False)) and _passive_display_allowed)
     from normal_play.text_window_probe import note_text_window_signals as _note_text_window_signals, reset_text_window_probe as _reset_text_window_probe
     if _top_is_normal_play:
@@ -1471,7 +1475,9 @@ class PollController:
             else:
                 _newpop_gate, _is_corpse_loot = (False, False)
             _npc_phase_raw = _npc_phase_early
-            _entry_phase = _npc_phase_raw == NPC_PHASE_BUILDING_ENTRY
+            from normal_play.building_entry_module import entry_message_open as _entry_message_open
+            _fg_text_shown = bool(getattr(w, '_foreground_text_shown_early', True))
+            _entry_phase = _entry_message_open(_npc_phase_raw == NPC_PHASE_BUILDING_ENTRY, _fg_text_shown)
             _entry_phase_prev = getattr(w, '_entry_phase_prev', False)
             w._entry_phase_prev = _entry_phase
             _building_entry_pending = bool(getattr(w, '_building_entry_pending', False))
@@ -1507,7 +1513,7 @@ class PollController:
                         from normal_play.c1_runtime_dialog_module import pause_c1_runtime_dialog as _pause_c1_runtime_dialog
                         _pause_c1_runtime_dialog(w)
                 else:
-                    _entry_handled, _instore_resp_handled = _poll_dialog_unit_dispatch(w, in_interior=in_interior, _b30=_b30, msg_buf=msg_buf, npc_dialog=npc_dialog, _npc_dialog_changed=_npc_dialog_changed, _npc_phase_raw=_npc_phase_raw, _img_name_now=_img_name_now, _building_entry_active=_building_entry_active, _entry_phase_prev=_entry_phase_prev, _shop_state=_shop_state, _shop_img_name=_shop_img_name, _shop_menu_visible=_shop_menu_visible, _shop_buy_active=_shop_buy_active, _facility_active_now=_facility_active_now, _poll_hierarchy_area=_poll_hierarchy_area, _negot_handled=_negot_handled, _active_tmpl_handled=_active_tmpl_handled, _inventory_screen=_inventory_screen_now)
+                    _entry_handled, _instore_resp_handled = _poll_dialog_unit_dispatch(w, in_interior=in_interior, _b30=_b30, msg_buf=msg_buf, npc_dialog=npc_dialog, _npc_dialog_changed=_npc_dialog_changed, _npc_phase_raw=_npc_phase_raw, _img_name_now=_img_name_now, _building_entry_active=_building_entry_active, _entry_phase_prev=_entry_phase_prev, _msg_popup_open=_entry_phase, _shop_state=_shop_state, _shop_img_name=_shop_img_name, _shop_menu_visible=_shop_menu_visible, _shop_buy_active=_shop_buy_active, _facility_active_now=_facility_active_now, _poll_hierarchy_area=_poll_hierarchy_area, _negot_handled=_negot_handled, _active_tmpl_handled=_active_tmpl_handled, _inventory_screen=_inventory_screen_now)
             else:
                 _close_facility_story_units(w)
             from top_level.chargen_state import handle_npc_dialog as _chargen_handle_npc_dialog
