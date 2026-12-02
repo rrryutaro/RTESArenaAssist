@@ -10,19 +10,48 @@ from normal_play import equipment_drop_confirm_module as _equipment_confirm
 _log = logging.getLogger('char_screen_module')
 SCREEN_PANEL_OWNERS: dict[str, str] = {'equipment': 'equipment', 'spellbook': 'spellbook', 'spell_detail': 'spell_detail'}
 SCREEN_PANEL_OWNER_SET = frozenset(SCREEN_PANEL_OWNERS.values()) | {_equipment_detail.OWNER, _equipment_confirm.OWNER}
+STAFF_PIECE_COUNT_OFFSET = 3959
+STAFF_PIECE_MAX = 8
 _STAFF_PIECES_RE = re.compile('^\\s*Staff\\s+Pieces\\s*\\((\\d+)\\)', re.I)
 
-def read_staff_pieces_row(w) -> dict | None:
+def read_staff_piece_count(w) -> int | None:
+    try:
+        raw = w._analyzer.read_bytes(w._anchor + STAFF_PIECE_COUNT_OFFSET, 1)
+    except (OSError, AttributeError, TypeError):
+        return None
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) < 1:
+        return None
+    count = raw[0]
+    if count > STAFF_PIECE_MAX:
+        return None
+    return count
+
+def note_drawn_staff_row(w) -> None:
     try:
         from arena_bridge import NPC_DIALOG_OFFSET
         raw = w._analyzer.read_bytes(w._anchor + NPC_DIALOG_OFFSET, 64)
-    except (OSError, AttributeError, ImportError):
-        return None
+        quest = w._analyzer.read_bytes(w._anchor + STAFF_PIECE_COUNT_OFFSET, 1)
+    except (OSError, AttributeError, ImportError, TypeError):
+        return
+    if not isinstance(raw, (bytes, bytearray)):
+        return
     text = raw.split(b'\x00', 1)[0].decode('ascii', errors='replace').strip()
     m = _STAFF_PIECES_RE.match(text)
-    if not m:
+    if not m or not isinstance(quest, (bytes, bytearray)) or (not quest):
+        return
+    drawn, held = (int(m.group(1)), quest[0])
+    key = (drawn, held)
+    if drawn == held or key == getattr(w, '_equipment_staff_diag', None):
+        return
+    w._equipment_staff_diag = key
+    import assist_log
+    assist_log.recog(_log, '杖の欠片: 画面の行 %d 個と所持数の置き場 0x%02X が違う', drawn, held)
+
+def read_staff_pieces_row(w) -> dict | None:
+    count = read_staff_piece_count(w)
+    if not count:
         return None
-    count = int(m.group(1))
+    text = 'Staff Pieces (%d)' % count
     ja = ''
     try:
         import npc_dialog_lookup as ndl
@@ -220,10 +249,8 @@ def poll_char_screen_pages(w, screen_id_stable) -> None:
                     _inv_marker = w._analyzer.read_bytes(w._anchor + 530, 19 * 40)
                 except (OSError, AttributeError):
                     _inv_marker = None
-                try:
-                    _staff_marker = w._analyzer.read_bytes(w._anchor + 4164, 64)
-                except (OSError, AttributeError):
-                    _staff_marker = None
+                _staff_marker = read_staff_piece_count(w)
+                note_drawn_staff_row(w)
                 if _panel_differs('equipment') or _inv_marker != w._equipment_marker or _staff_marker != getattr(w, '_equipment_staff_marker', None):
                     w._equipment_marker = _inv_marker
                     w._equipment_staff_marker = _staff_marker
@@ -244,4 +271,4 @@ def poll_char_screen_pages(w, screen_id_stable) -> None:
         w._char_screen_stable_prev = screen_id_stable
     except (AttributeError, RuntimeError):
         pass
-__all__ = ['SCREEN_PANEL_OWNERS', 'SCREEN_PANEL_OWNER_SET', 'read_staff_pieces_row', 'show_equipment_page', 'show_spell_detail_page', 'show_spellbook_page', 'release_screen_panel_owner', 'on_screen_id_changed', 'reset_spell_detail_markers', 'poll_char_screen_pages']
+__all__ = ['SCREEN_PANEL_OWNERS', 'SCREEN_PANEL_OWNER_SET', 'read_staff_pieces_row', 'read_staff_piece_count', 'note_drawn_staff_row', 'STAFF_PIECE_COUNT_OFFSET', 'show_equipment_page', 'show_spell_detail_page', 'show_spellbook_page', 'release_screen_panel_owner', 'on_screen_id_changed', 'reset_spell_detail_markers', 'poll_char_screen_pages']

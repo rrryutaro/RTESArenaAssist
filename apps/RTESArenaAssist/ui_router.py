@@ -25,6 +25,7 @@ class UiRouter:
         self._obs_last_key = None
         self._unit_end_observer = None
         self._displayed_translation: Optional[tuple[str, str, str]] = None
+        self._owner_shows_panel_only = False
         self._panel_written = False
 
     def set_translation_observer(self, callback) -> None:
@@ -67,9 +68,9 @@ class UiRouter:
         self._pending_display_order = 0
 
     def _owner_gate_passes(self, intent: DisplayIntent) -> bool:
-        current = self.current_owner()
-        if intent.allowed_current_owners is not None and current not in intent.allowed_current_owners:
+        if intent.allowed_current_owners is not None and self._owner_for_gate() not in intent.allowed_current_owners:
             return False
+        current = self.current_owner()
         if intent.kind in ('clear_if_owner', 'release_if_owner') and current != intent.panel_owner:
             return False
         return True
@@ -184,7 +185,7 @@ class UiRouter:
             if required_owner_for_mode(cur) is None:
                 return None
             return resolve_flush_mode(winner_mode=cur, top_level=top_level, emulate=emulate, winner_has_content=False, winner_is_tab_owner=False, fallback_setting=fb, current_owner=owner_now, panel_active=panel_active)
-        return resolve_flush_mode(winner_mode=intent.mode if intent.mode is not None else cur, winner_floor_mode=intent.floor_mode, top_level=top_level, emulate=emulate, winner_has_content=self._winner_has_content(intent), winner_is_tab_owner=bool(intent.kind == 'translation' and (intent.panel_owner or '') in conversation_panel_owners()), fallback_setting=fb, current_owner=owner_now, panel_active=panel_active)
+        return resolve_flush_mode(winner_mode=intent.mode if intent.mode is not None else cur, winner_floor_mode=intent.floor_mode, top_level=top_level, emulate=emulate, winner_has_content=self._winner_has_content(intent), winner_is_tab_owner=bool(intent.kind == 'translation' and (intent.update_tab or intent.keep_owner) and ((intent.panel_owner or '') in conversation_panel_owners())), fallback_setting=fb, current_owner=owner_now, panel_active=panel_active)
 
     def _log_flush_winner(self, intent: Optional[DisplayIntent], frame: Optional[PollFrame]) -> None:
         if intent is None:
@@ -233,9 +234,16 @@ class UiRouter:
         if intent.kind == 'translation':
             if not intent.keep_owner:
                 self._window._panel_owner = intent.panel_owner
+                self._owner_shows_panel_only = not intent.update_tab
             return
         if intent.kind in self._OWNER_WRITING_KINDS:
             self._window._panel_owner = intent.panel_owner
+            self._owner_shows_panel_only = False
+
+    def _owner_for_gate(self) -> str:
+        if self._owner_shows_panel_only:
+            return ''
+        return self.current_owner()
 
     def update_translation(self, panel_owner: str, en: str, ja: str, *, mode: Optional[str]='translate', panel_en: Optional[str]=None, panel_ja: Optional[str]=None, update_panel: bool=True, update_tab: bool=True, keep_owner: bool=False, clear_place_list: bool=False, priority: int=0, reason: str='', speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', allowed_current_owners: Optional[tuple[str, ...]]=None, skip_if_displaying: bool=False) -> bool:
         if skip_if_displaying and self.is_displaying(panel_owner, en, ja):
@@ -477,6 +485,11 @@ class UiRouter:
             return False
         return self._displayed_translation == (panel_owner, en, ja)
 
+    def clear_panel_only_if_owner(self, panel_owner: str) -> bool:
+        if not self._owner_shows_panel_only:
+            return False
+        return self.clear_if_owner(panel_owner)
+
     def clear_if_owner(self, panel_owner: str, *, mode: Optional[str]=None, clear_place_list: bool=False, clear_travel_table: bool=False, notify_close: bool=True) -> bool:
         return self.propose_display(DisplayIntent.clear_if_owner(panel_owner, mode=mode, clear_place_list=clear_place_list, clear_travel_table=clear_travel_table, notify_close=notify_close))
 
@@ -497,8 +510,8 @@ class UiRouter:
     def clear_display(self, panel_owner: str='', *, mode: Optional[str]='translate', clear_place_list: bool=False, clear_travel_table: bool=False, allowed_current_owners: Optional[tuple]=None, priority: int=0, notify_close: bool=True) -> bool:
         return self.propose_display(DisplayIntent.clear(panel_owner, mode=mode, clear_place_list=clear_place_list, clear_travel_table=clear_travel_table, priority=priority, allowed_current_owners=allowed_current_owners, notify_close=notify_close))
 
-    def update_panel_translation(self, panel_en: str, panel_ja: str, *, speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', log_enabled: bool=True, priority: int=0) -> None:
-        self.propose_display(DisplayIntent.panel_translation(panel_en, panel_ja, priority=priority, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled))
+    def update_panel_translation(self, panel_en: str, panel_ja: str, *, speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', log_enabled: bool=True, priority: int=0, panel_owner: str='') -> None:
+        self.propose_display(DisplayIntent.panel_translation(panel_en, panel_ja, priority=priority, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled, panel_owner=panel_owner))
 
     def release_if_owner(self, panel_owner: str, *, mode: Optional[str]=None, priority: int=0, reason: str='') -> bool:
         return self.propose_display(DisplayIntent.release_if_owner(panel_owner, mode=mode, priority=priority, reason=reason))

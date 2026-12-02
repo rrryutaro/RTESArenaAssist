@@ -49,7 +49,7 @@ def poll_npc_conversation(w, ctx, *, npc_dialog: str, npc_dialog_changed: bool, 
                 _ndl_ja_tmpl, _ndl_ph = _ndl_result
                 _ndl_ja = _ndl.format_japanese(_ndl_ja_tmpl, _ndl_ph)
                 if ctx.panel_only_interior_message:
-                    w._ui_router.update_panel_translation(npc_dialog, _ndl_ja, speech_role='conversation')
+                    w._ui_router.update_panel_translation(npc_dialog, _ndl_ja, speech_role='conversation', panel_owner=NPC_CONVERSATION_OWNER)
                 else:
                     w._ui_router.update_translation(NPC_CONVERSATION_OWNER, npc_dialog, _ndl_ja, clear_place_list=True, speech_role='conversation')
                     _mark_shown(w, ('response', _normalized(npc_dialog)))
@@ -230,7 +230,15 @@ def close_on_modal_overlay(w) -> None:
         pass
     _reset_internal_state(w)
 
+def close_panel_only_display(w, ctx) -> bool:
+    if bool(getattr(ctx, 'fg_text_shown', True)):
+        return False
+    try:
+        return bool(w._ui_router.clear_panel_only_if_owner(NPC_CONVERSATION_OWNER))
+    except (AttributeError, RuntimeError):
+        return False
+
 def reset_on_connect(w) -> None:
     _reset_internal_state(w)
     w._city_npc_active_was_nonzero_prev = False
-__all__ = ['poll_npc_conversation', 'NPC_CONVERSATION_OWNER', 'npc_clear_panel_mode', 'restore_translate_mode', 'show_npc_dialog', 'show_ask_about_menu', 'detect_active_sub_menu_title', 'translate_where_is_item', 'show_where_is_list', 'show_dynamic_place_list', 'forget_shown', 'reset_npc_dialog_display', 'close_on_modal_overlay', 'reset_on_connect']
+__all__ = ['close_panel_only_display', 'poll_npc_conversation', 'NPC_CONVERSATION_OWNER', 'npc_clear_panel_mode', 'restore_translate_mode', 'show_npc_dialog', 'show_ask_about_menu', 'detect_active_sub_menu_title', 'translate_where_is_item', 'show_where_is_list', 'show_dynamic_place_list', 'forget_shown', 'reset_npc_dialog_display', 'close_on_modal_overlay', 'reset_on_connect']

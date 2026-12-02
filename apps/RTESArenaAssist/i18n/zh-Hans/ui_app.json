@@ -703,6 +703,8 @@
   "dict_regen.message": "需要重新生成翻译词典。是否现在更新？",
   "dict_regen.detail": "将从 Arena 的内存中重新采集（请让 Arena 停留在标题画面）。可能需要一点时间。",
   "dict_regen.progress": "正在重新生成翻译词典…",
+  "dict_regen.detail_connected": "将从 Arena 的内存中重新采集原文并重新生成词典。可能需要一点时间。",
+  "dict_regen.later": "暂不更新",
   "dict.cat.ask_about_menu": "打听（传闻与问路）",
   "dict.cat.calendar": "历法（月份与节日）",
   "dict.cat.character": "角色术语",

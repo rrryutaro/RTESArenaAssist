@@ -62,8 +62,8 @@ class DisplayIntent:
         return cls(kind='translation', panel_owner=panel_owner, mode=mode, floor_mode=floor_mode, en=en, ja=ja, panel_en=panel_en, panel_ja=panel_ja, update_panel=update_panel, update_tab=update_tab, keep_owner=keep_owner, clear_place_list=clear_place_list, priority=priority, reason=reason, allowed_current_owners=allowed_current_owners, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled)
 
     @classmethod
-    def panel_translation(cls, panel_en: str, panel_ja: str, *, priority: int=0, reason: str='', speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', log_enabled: bool=True) -> 'DisplayIntent':
-        return cls(kind='translation', panel_owner='', mode=None, en='', ja='', panel_en=panel_en, panel_ja=panel_ja, update_tab=False, update_panel=True, keep_owner=True, priority=priority, reason=reason, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled)
+    def panel_translation(cls, panel_en: str, panel_ja: str, *, priority: int=0, reason: str='', speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', log_enabled: bool=True, panel_owner: str='') -> 'DisplayIntent':
+        return cls(kind='translation', panel_owner=panel_owner, mode=None, en='', ja='', panel_en=panel_en, panel_ja=panel_ja, update_tab=False, update_panel=True, keep_owner=not panel_owner, priority=priority, reason=reason, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled)
 
     @classmethod
     def clear(cls, panel_owner: str='', *, mode: Optional[str]='translate', clear_place_list: bool=False, clear_travel_table: bool=False, priority: int=0, reason: str='', allowed_current_owners: Optional[tuple[str, ...]]=None, closed_owner: str='', notify_close: bool=True) -> 'DisplayIntent':

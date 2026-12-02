@@ -608,6 +608,8 @@
   "dict_regen.message": "Es necesario reconstruir el diccionario de traducción. ¿Actualizar ahora?",
   "dict_regen.detail": "Se volverá a extraer de la memoria de Arena (mantén Arena en la pantalla de título). Puede tardar un momento.",
   "dict_regen.progress": "Reconstruyendo el diccionario de traducción…",
+  "dict_regen.detail_connected": "Se volverá a extraer el texto original de la memoria de Arena y se reconstruirá el diccionario. Puede tardar un momento.",
+  "dict_regen.later": "Ahora no",
   "app.already_running": "RTESArenaAssist ya está en ejecución.\nSe mostrará en primer plano la ventana existente.",
   "app.unverified_arena": "Los datos de Arena en esta carpeta del juego no coinciden con la versión de destino verificada.\nAlgún texto del juego puede no traducirse en esta versión (el resto del texto se traduce con normalidad).",
   "recognition.facility_crypt": "[Cripta]",

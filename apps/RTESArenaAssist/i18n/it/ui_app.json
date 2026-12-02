@@ -703,6 +703,8 @@
   "dict_regen.message": "È necessario rigenerare il dizionario di traduzione. Aggiornare ora?",
   "dict_regen.detail": "I dati verranno recuperati nuovamente dalla memoria di Arena (tieni Arena avviato sulla schermata del titolo). L'operazione potrebbe richiedere qualche istante.",
   "dict_regen.progress": "Rigenerazione del dizionario di traduzione…",
+  "dict_regen.detail_connected": "Il testo originale verrà recuperato nuovamente dalla memoria di Arena e il dizionario verrà rigenerato. L'operazione potrebbe richiedere qualche istante.",
+  "dict_regen.later": "Non ora",
   "dict.cat.ask_about_menu": "Chiedi informazioni (Voci/Indicazioni)",
   "dict.cat.calendar": "Calendario (Mesi/Festività)",
   "dict.cat.character": "Termini del personaggio",

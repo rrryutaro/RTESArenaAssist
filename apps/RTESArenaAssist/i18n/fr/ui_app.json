@@ -703,6 +703,8 @@
   "dict_regen.message": "Le dictionnaire de traduction doit être régénéré. Mettre à jour maintenant ?",
   "dict_regen.detail": "Les données seront de nouveau récoltées depuis la mémoire d'Arena (laissez Arena ouvert sur l'écran-titre). Cela peut prendre un moment.",
   "dict_regen.progress": "Régénération du dictionnaire de traduction…",
+  "dict_regen.detail_connected": "Le texte original sera de nouveau récolté depuis la mémoire d'Arena et le dictionnaire sera régénéré. Cela peut prendre un moment.",
+  "dict_regen.later": "Pas maintenant",
   "dict.cat.ask_about_menu": "Demander (rumeurs/itinéraires)",
   "dict.cat.calendar": "Calendrier (mois/jours fériés)",
   "dict.cat.character": "Termes de personnage",

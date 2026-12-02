@@ -703,6 +703,8 @@
   "dict_regen.message": "O dicionário de tradução precisa ser reconstruído. Atualizar agora?",
   "dict_regen.detail": "Os dados serão coletados novamente da memória do Arena (mantenha o Arena aberto na tela de título). Isso pode levar um momento.",
   "dict_regen.progress": "Reconstruindo o dicionário de tradução…",
+  "dict_regen.detail_connected": "O texto original será coletado novamente da memória do Arena e o dicionário será reconstruído. Isso pode levar um momento.",
+  "dict_regen.later": "Agora não",
   "dict.cat.ask_about_menu": "Perguntar sobre (boatos/direções)",
   "dict.cat.calendar": "Calendário (meses/feriados)",
   "dict.cat.character": "Termos de personagem",

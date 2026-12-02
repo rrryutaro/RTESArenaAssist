@@ -703,6 +703,8 @@
   "dict_regen.message": "翻訳辞書の再生成が必要です。更新しますか？",
   "dict_regen.detail": "Arena のメモリから再採取します（Arena をタイトル画面で起動しておいてください）。少し時間がかかります。",
   "dict_regen.progress": "翻訳辞書を再生成中…",
+  "dict_regen.detail_connected": "Arena のメモリから原文を採取して辞書を作り直します。少し時間がかかります。",
+  "dict_regen.later": "今回は更新しない",
   "dict.cat.ask_about_menu": "聞き込み（うわさ・道案内）",
   "dict.cat.calendar": "暦（月・祝日）",
   "dict.cat.character": "キャラクター用語",

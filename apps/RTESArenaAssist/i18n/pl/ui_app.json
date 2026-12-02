@@ -703,6 +703,8 @@
   "dict_regen.message": "Słownik tłumaczeń wymaga ponownego utworzenia. Zaktualizować teraz?",
   "dict_regen.detail": "Dane zostaną ponownie pobrane z pamięci Areny (pozostaw Arenę uruchomioną na ekranie tytułowym). Może to chwilę potrwać.",
   "dict_regen.progress": "Odbudowa słownika tłumaczeń…",
+  "dict_regen.detail_connected": "Tekst oryginalny zostanie ponownie pobrany z pamięci Areny, a słownik zostanie utworzony ponownie. Może to chwilę potrwać.",
+  "dict_regen.later": "Nie teraz",
   "dict.cat.ask_about_menu": "Wypytywanie (plotki/wskazówki drogi)",
   "dict.cat.calendar": "Kalendarz (miesiące/święta)",
   "dict.cat.character": "Pojęcia postaci",

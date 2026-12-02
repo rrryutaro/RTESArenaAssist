@@ -59,7 +59,11 @@ def read_cure_view(analyzer, anchor: int) -> Optional[CureView]:
     return CureView(title_en=title, char_name=char_name, rows=tuple(rows), row_offsets=tuple(offsets))
 
 def _iter_rows(raw: bytes):
+    expected = None
     for m in _ROW_BYTES_RE.finditer(raw):
+        if expected is not None and m.start() != expected:
+            return
+        expected = m.end()
         try:
             name = m.group(2).decode('ascii').strip()
             price = int(m.group(1))

@@ -703,6 +703,8 @@
   "dict_regen.message": "Das Übersetzungswörterbuch muss neu erstellt werden. Jetzt aktualisieren?",
   "dict_regen.detail": "Es wird erneut aus dem Arena-Speicher erfasst (Arena bitte im Titelbildschirm laufen lassen). Dies kann einen Moment dauern.",
   "dict_regen.progress": "Übersetzungswörterbuch wird neu erstellt…",
+  "dict_regen.detail_connected": "Der Originaltext wird erneut aus dem Arena-Speicher erfasst und das Wörterbuch neu erstellt. Dies kann einen Moment dauern.",
+  "dict_regen.later": "Nicht jetzt",
   "dict.cat.ask_about_menu": "Nachfragen (Gerüchte/Wegbeschreibungen)",
   "dict.cat.calendar": "Kalender (Monate/Feiertage)",
   "dict.cat.character": "Charakterbegriffe",

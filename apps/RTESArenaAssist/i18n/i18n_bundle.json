@@ -5091,6 +5091,16 @@
           "id": 901016,
           "kind": "label",
           "debug_name": "manual.doc.11_status_conditions"
+        },
+        {
+          "id": 901017,
+          "kind": "label",
+          "debug_name": "dict_regen.detail_connected"
+        },
+        {
+          "id": 901018,
+          "kind": "label",
+          "debug_name": "dict_regen.later"
         }
       ]
     },
@@ -53643,6 +53653,14 @@
           "text": "Status Ailments"
         },
         {
+          "id": 901017,
+          "text": "The original text will be re-harvested from Arena's memory and the dictionary rebuilt. This may take a moment."
+        },
+        {
+          "id": 901018,
+          "text": "Not now"
+        },
+        {
           "id": 902000,
           "text": "Mage"
         },
@@ -83242,6 +83260,14 @@
         {
           "id": 901016,
           "text": "状態異常"
+        },
+        {
+          "id": 901017,
+          "text": "Arena のメモリから原文を採取して辞書を作り直します。少し時間がかかります。"
+        },
+        {
+          "id": 901018,
+          "text": "今回は更新しない"
         },
         {
           "id": 902000,
@@ -113653,6 +113679,14 @@
           "text": "Estados alterados"
         },
         {
+          "id": 901017,
+          "text": "Se volverá a extraer el texto original de la memoria de Arena y se reconstruirá el diccionario. Puede tardar un momento."
+        },
+        {
+          "id": 901018,
+          "text": "Ahora no"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -143252,6 +143286,14 @@
         {
           "id": 901016,
           "text": "Zustandsleiden"
+        },
+        {
+          "id": 901017,
+          "text": "Der Originaltext wird erneut aus dem Arena-Speicher erfasst und das Wörterbuch neu erstellt. Dies kann einen Moment dauern."
+        },
+        {
+          "id": 901018,
+          "text": "Nicht jetzt"
         },
         {
           "id": 902000,
@@ -172855,6 +172897,14 @@
           "text": "Altérations d'état"
         },
         {
+          "id": 901017,
+          "text": "Le texte original sera de nouveau récolté depuis la mémoire d'Arena et le dictionnaire sera régénéré. Cela peut prendre un moment."
+        },
+        {
+          "id": 901018,
+          "text": "Pas maintenant"
+        },
+        {
           "id": 902000,
           "text": "Mage"
         },
@@ -202454,6 +202504,14 @@
         {
           "id": 901016,
           "text": "Alterazioni di stato"
+        },
+        {
+          "id": 901017,
+          "text": "Il testo originale verrà recuperato nuovamente dalla memoria di Arena e il dizionario verrà rigenerato. L'operazione potrebbe richiedere qualche istante."
+        },
+        {
+          "id": 901018,
+          "text": "Non ora"
         },
         {
           "id": 902000,
@@ -232057,6 +232115,14 @@
           "text": "Негативные состояния"
         },
         {
+          "id": 901017,
+          "text": "Исходный текст будет заново собран из памяти Arena, а словарь будет перестроен. Это может занять некоторое время."
+        },
+        {
+          "id": 901018,
+          "text": "Не сейчас"
+        },
+        {
           "id": 902000,
           "text": "Маг"
         },
@@ -261656,6 +261722,14 @@
         {
           "id": 901016,
           "text": "异常状态"
+        },
+        {
+          "id": 901017,
+          "text": "将从 Arena 的内存中重新采集原文并重新生成词典。可能需要一点时间。"
+        },
+        {
+          "id": 901018,
+          "text": "暂不更新"
         },
         {
           "id": 902000,
@@ -291259,6 +291333,14 @@
           "text": "Condições negativas"
         },
         {
+          "id": 901017,
+          "text": "O texto original será coletado novamente da memória do Arena e o dicionário será reconstruído. Isso pode levar um momento."
+        },
+        {
+          "id": 901018,
+          "text": "Agora não"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -320858,6 +320940,14 @@
         {
           "id": 901016,
           "text": "Negatywne stany"
+        },
+        {
+          "id": 901017,
+          "text": "Tekst oryginalny zostanie ponownie pobrany z pamięci Areny, a słownik zostanie utworzony ponownie. Może to chwilę potrwać."
+        },
+        {
+          "id": 901018,
+          "text": "Nie teraz"
         },
         {
           "id": 902000,
@@ -350461,6 +350551,14 @@
           "text": "상태 이상"
         },
         {
+          "id": 901017,
+          "text": "Arena 메모리에서 원문을 다시 수집하여 사전을 다시 만듭니다. 시간이 조금 걸립니다."
+        },
+        {
+          "id": 901018,
+          "text": "이번에는 업데이트하지 않음"
+        },
+        {
           "id": 902000,
           "text": "마법사"
         },
@@ -380060,6 +380158,14 @@
         {
           "id": 901016,
           "text": "異常狀態"
+        },
+        {
+          "id": 901017,
+          "text": "將從 Arena 的記憶體重新擷取原文並重新產生詞典。可能需要一點時間。"
+        },
+        {
+          "id": 901018,
+          "text": "暫不更新"
         },
         {
           "id": 902000,

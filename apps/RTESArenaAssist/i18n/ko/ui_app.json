@@ -703,6 +703,8 @@
   "dict_regen.message": "번역 사전을 다시 만들어야 합니다. 지금 업데이트할까요?",
   "dict_regen.detail": "Arena 메모리에서 다시 수집합니다 (Arena를 타이틀 화면에서 실행해 두세요). 시간이 조금 걸립니다.",
   "dict_regen.progress": "번역 사전을 다시 만드는 중…",
+  "dict_regen.detail_connected": "Arena 메모리에서 원문을 다시 수집하여 사전을 다시 만듭니다. 시간이 조금 걸립니다.",
+  "dict_regen.later": "이번에는 업데이트하지 않음",
   "dict.cat.ask_about_menu": "정보 묻기 (소문·길 안내)",
   "dict.cat.calendar": "달력 (월·공휴일)",
   "dict.cat.character": "캐릭터 용어",

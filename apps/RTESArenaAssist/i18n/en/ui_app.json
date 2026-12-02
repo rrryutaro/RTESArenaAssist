@@ -703,6 +703,8 @@
   "dict_regen.message": "The translation dictionary needs to be rebuilt. Update now?",
   "dict_regen.detail": "It will re-harvest from Arena memory (keep Arena running at the title screen). This may take a moment.",
   "dict_regen.progress": "Rebuilding translation dictionary…",
+  "dict_regen.detail_connected": "The original text will be re-harvested from Arena's memory and the dictionary rebuilt. This may take a moment.",
+  "dict_regen.later": "Not now",
   "dict.cat.ask_about_menu": "Ask About (Rumors/Directions)",
   "dict.cat.calendar": "Calendar (Months/Holidays)",
   "dict.cat.character": "Character Terms",

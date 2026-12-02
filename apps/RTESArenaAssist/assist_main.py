@@ -130,35 +130,36 @@ def _maybe_update_dictionary() -> None:
     except Exception:
         logging.getLogger('RTESArenaAssist').warning('辞書更新フローに失敗（既存辞書で継続）', exc_info=True)
 
-def _maybe_regen_localpack() -> None:
+def _localpack_regen_needed() -> bool:
     if not _arena_dir:
-        return
+        return False
+    import arena_local_data as _ald
+    cls = _ald.classify_arena_dir(_arena_dir)
+    return bool(_ald.v2_localpack_needs_regen(_arena_dir, _USER_DIR, True, classification=cls))
+
+def _ask_localpack_regen(parent) -> bool:
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Information)
+    box.setWindowTitle(i18n.tr('dict_update.title'))
+    box.setText(i18n.tr('dict_regen.message'))
+    box.setInformativeText(i18n.tr('dict_regen.detail_connected'))
+    btn_update = box.addButton(i18n.tr('dict_update.update'), QMessageBox.AcceptRole)
+    box.addButton(i18n.tr('dict_regen.later'), QMessageBox.RejectRole)
+    box.exec()
+    return box.clickedButton() is btn_update
+
+def _run_localpack_regen(parent) -> bool:
     analyzer = None
     try:
         import arena_local_data as _ald
-        try:
-            from arena_bridge import ArenaMemoryAnalyzer
-            _a = ArenaMemoryAnalyzer()
-            if _a.attach():
-                analyzer = _a
-        except Exception:
-            analyzer = None
-        cls = arena_local_data.classify_arena_dir(_arena_dir)
-        if not _ald.v2_localpack_needs_regen(_arena_dir, _USER_DIR, analyzer is not None, classification=cls):
-            return
-        box = QMessageBox(None)
-        box.setIcon(QMessageBox.Information)
-        box.setWindowTitle(i18n.tr('dict_update.title'))
-        box.setText(i18n.tr('dict_regen.message'))
-        box.setInformativeText(i18n.tr('dict_regen.detail'))
-        btn_update = box.addButton(i18n.tr('dict_update.update'), QMessageBox.AcceptRole)
-        box.addButton(i18n.tr('dict_update.skip'), QMessageBox.RejectRole)
-        box.exec()
-        if box.clickedButton() is not btn_update:
-            return
+        from arena_bridge import ArenaMemoryAnalyzer
+        _a = ArenaMemoryAnalyzer()
+        if _a.attach():
+            analyzer = _a
+        cls = _ald.classify_arena_dir(_arena_dir)
         from PySide6.QtWidgets import QProgressDialog
         from PySide6.QtCore import QThread, QEventLoop, Signal
-        dlg = QProgressDialog(i18n.tr('dict_regen.progress'), None, 0, 100, None)
+        dlg = QProgressDialog(i18n.tr('dict_regen.progress'), None, 0, 100, parent)
         dlg.setWindowTitle(i18n.tr('dict_update.title'))
         dlg.setMinimumDuration(0)
         dlg.setAutoClose(False)
@@ -196,18 +197,36 @@ def _maybe_regen_localpack() -> None:
         loop.exec()
         dlg.setValue(100)
         dlg.close()
-        if not worker.failed:
-            _reinit_translation_after_wizard(_arena_dir)
-        else:
-            logging.getLogger('RTESArenaAssist').warning('辞書再生成は完了しませんでした（既存の辞書で継続）')
-    except Exception:
-        logging.getLogger('RTESArenaAssist').warning('辞書再生成フローに失敗（既存の辞書で継続）', exc_info=True)
+        if worker.failed:
+            return False
+        _reinit_translation_after_wizard(_arena_dir)
+        return not _localpack_regen_needed()
     finally:
         if analyzer is not None:
             try:
                 analyzer.detach()
             except Exception:
                 pass
+
+def _start_localpack_regen_offer(win) -> None:
+    try:
+        from services.localpack_regen_offer import LocalpackRegenOffer
+        from PySide6.QtCore import QTimer
+        offer = LocalpackRegenOffer(stale=_localpack_regen_needed, ask=lambda: _ask_localpack_regen(win), run=lambda: _run_localpack_regen(win))
+        if not offer.start():
+            return
+        timer = QTimer(win)
+        timer.setInterval(2000)
+
+        def _tick() -> None:
+            offer.poll(getattr(win, '_analyzer', None), getattr(win, '_anchor', 0))
+            if offer.finished:
+                timer.stop()
+        timer.timeout.connect(_tick)
+        timer.start()
+        win._localpack_regen_offer = (offer, timer)
+    except Exception:
+        logging.getLogger('RTESArenaAssist').warning('辞書の作り直しの確認の準備に失敗（既存の辞書で継続）', exc_info=True)
 
 def main():
     app = QApplication(sys.argv)
@@ -235,10 +254,10 @@ def main():
         raise
     except Exception:
         logging.getLogger('RTESArenaAssist').warning('初回実行ウィザードの表示に失敗', exc_info=True)
-    _maybe_regen_localpack()
     _maybe_update_dictionary()
     win = AssistWindow()
     win.show()
+    _start_localpack_regen_offer(win)
     if _arena_classification and _arena_classification.get('status') == 'unknown':
         QMessageBox.warning(win, i18n.tr('app.title'), i18n.tr('app.unverified_arena'))
     sys.exit(app.exec())

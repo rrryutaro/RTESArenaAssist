@@ -50,7 +50,7 @@ def cure_foreground_view(w, *, img: str='', shop_state=None):
     if not any((off in slots for off in cure.row_offsets)):
         _note_cure_gate(w, ('選択の枠が行を指さない', cure.row_offsets), extra=' 枠=%s' % ','.join(('0x%04X' % v for v in slots if isinstance(v, int))))
         return None
-    _note_cure_gate(w, ('一覧',))
+    _note_cure_gate(w, ('一覧', cure.row_offsets))
     return cure
 
 def _region_head(analyzer, anchor) -> str:

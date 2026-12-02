@@ -169,6 +169,7 @@ def _reset_travel_state(w) -> None:
     w._travel_estimate_dismissed_key = None
     w._travel_selected = None
     w._travel_search_list_seen = False
+    w._travel_spoken_panel = None
     if _was_session:
         try:
             from controllers.poll_controller import reset_location_after_travel
@@ -355,6 +356,8 @@ def _compose_estimate_fallback_ja(est, dep_en, arr_en) -> str:
     return '\u3000'.join(parts)
 
 def _render_state(w, state: str, *, hover, full_text: str, list_key=None, dest_loc=None, dialog_panel=None) -> None:
+    if state in (STATE_INPUT, STATE_LIST):
+        _end_spoken_unit(w, '')
     if state == STATE_INPUT:
         if state != getattr(w, '_travel_l4_render_key', None):
             show_travel_search_prompt(w)
@@ -392,7 +395,20 @@ def _render_state(w, state: str, *, hover, full_text: str, list_key=None, dest_l
     if key == getattr(w, '_travel_l4_render_key', None):
         return
     w._travel_l4_render_key = key
+    _end_spoken_unit(w, panel_ja)
+    if speech_role:
+        w._travel_spoken_panel = panel_ja
     w._ui_router.update_travel_table(TRAVEL_TABLE_OWNER, rows, panel_en=panel_en, panel_ja=panel_ja, speech_role=speech_role)
+
+def _end_spoken_unit(w, panel_ja: str) -> None:
+    spoken = getattr(w, '_travel_spoken_panel', None)
+    if spoken is None or panel_ja == spoken:
+        return
+    w._travel_spoken_panel = None
+    try:
+        w._ui_router.notify_display_unit_replaced(TRAVEL_TABLE_OWNER)
+    except (AttributeError, RuntimeError):
+        pass
 
 def _read_estimate_text(w):
     try:

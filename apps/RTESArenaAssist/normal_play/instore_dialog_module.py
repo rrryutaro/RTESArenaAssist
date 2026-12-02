@@ -150,4 +150,12 @@ def close_on_modal_overlay(w) -> None:
         w._ui_router.clear_if_owner(INSTORE_DIALOG_OWNER, mode='translate', clear_place_list=True)
     except (AttributeError, RuntimeError):
         pass
-__all__ = ['FACILITY_L4_OWNED', 'INSTORE_DIALOG_OWNER', 'close_on_modal_overlay', 'facility_l4_claim', 'forget_on_interior_left', 'note_texts_present_on_interior_poll', 'rebaseline_on_place_replaced', 'release_current_key_on_overlay_start', '_poll_route1_instore_response']
+
+def close_panel_only_display(w, ctx) -> bool:
+    if bool(getattr(ctx, 'fg_text_shown', True)):
+        return False
+    try:
+        return bool(w._ui_router.clear_panel_only_if_owner(INSTORE_DIALOG_OWNER))
+    except (AttributeError, RuntimeError):
+        return False
+__all__ = ['FACILITY_L4_OWNED', 'INSTORE_DIALOG_OWNER', 'close_on_modal_overlay', 'close_panel_only_display', 'facility_l4_claim', 'forget_on_interior_left', 'note_texts_present_on_interior_poll', 'rebaseline_on_place_replaced', 'release_current_key_on_overlay_start', '_poll_route1_instore_response']
