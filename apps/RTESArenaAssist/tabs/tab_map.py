@@ -45,6 +45,16 @@ class TabMap(QWidget):
         self._wall_los_enabled: bool = False
         self.apply_settings()
 
+    def set_door_keys(self, keys: tuple[int, ...], orientation) -> None:
+        strip = getattr(self, '_door_key_strip', None)
+        if strip is None:
+            if not keys:
+                return
+            from tabs.door_key_strip import DoorKeyStrip
+            strip = DoorKeyStrip(self._canvas)
+            self._door_key_strip = strip
+        strip.set_keys(keys, orientation)
+
     def apply_settings(self) -> None:
         self._wall_los_enabled = bool(settings.get('map_wall_line_of_sight', False))
         cheat = bool(settings.get('cheat_enabled', False))

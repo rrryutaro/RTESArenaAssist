@@ -2,6 +2,7 @@ from __future__ import annotations
 import logging
 import assist_log
 import assist_settings as settings
+from door_keys import NO_OVERLAY_KEYS
 from spell_effect_overlay import SpellEffectOverlay, STYLES
 from spell_effects import SpellEffectTracker, read_sample
 _log = logging.getLogger('RTESArenaAssist')
@@ -68,7 +69,7 @@ class SpellEffectController:
             assist_log.recog(_log, 'spell_effect display: %s', key)
         return rows
 
-    def poll(self, *, gameplay: bool) -> None:
+    def poll(self, *, gameplay: bool, door_key_overlay: tuple=NO_OVERLAY_KEYS) -> None:
         window = self._window
         obs_mode = bool(settings.get('overlay_obs', False))
         capture_host = self._capture_host(obs_mode)
@@ -99,15 +100,16 @@ class SpellEffectController:
             return
         self._note_state(f'drawn rows={len(rows)} obs={obs_mode}')
         style = str(settings.get('spell_effect_arena_style', 'E')).upper()
-        self._overlay.render(rows, style=style if style in STYLES else 'E', rect=rect, foreground=foreground)
+        key_mode, door_keys = door_key_overlay
+        self._overlay.render(rows, style=style if style in STYLES else 'E', rect=rect, foreground=foreground, keys=door_keys, key_mode=key_mode)
 
-def poll_spell_effects(window, *, gameplay: bool) -> None:
+def poll_spell_effects(window, *, gameplay: bool, door_key_overlay: tuple=NO_OVERLAY_KEYS) -> None:
     controller = getattr(window, '_spell_effect_controller', None)
     if controller is None:
         controller = SpellEffectController(window)
         window._spell_effect_controller = controller
     try:
-        controller.poll(gameplay=gameplay)
+        controller.poll(gameplay=gameplay, door_key_overlay=door_key_overlay)
     except Exception:
         _log.exception('spell effect poll failed')
         controller._overlay.clear()

@@ -426,6 +426,8 @@ class AssistWindow(QMainWindow):
         settings.set_val('spell_effect_arena_enabled', dlg.spell_effect_arena_enabled)
         settings.set_val('spell_effect_arena_style', dlg.spell_effect_arena_style)
         settings.set_val('spell_effect_time_unit', dlg.spell_effect_time_unit)
+        settings.set_val('door_key_display', dlg.door_key_display)
+        settings.set_val('door_key_map_orientation', dlg.door_key_map_orientation)
         settings.set_val('combat_translate_tab_mode', dlg.combat_translate_tab_mode)
         settings.set_val('combat_translate_tab_format', dlg.combat_translate_tab_format)
         settings.set_val('combat_translate_panel_enabled', dlg.combat_translate_panel_enabled)
@@ -536,12 +538,14 @@ class AssistWindow(QMainWindow):
         from normal_play.cinematic_module import forget_scene as _forget_scene
         from normal_play.combat_info_module import reset_combat_info
         from normal_play.spell_effect_module import reset_spell_effects
+        from normal_play.door_key_module import reset_door_keys
         _forget_display_copy(self)
         _forget_scene(self)
         _shutdown_band(self)
         _release_lock_watch(self)
         reset_combat_info(self)
         reset_spell_effects(self)
+        reset_door_keys(self)
         if self._analyzer:
             try:
                 self._analyzer.detach()

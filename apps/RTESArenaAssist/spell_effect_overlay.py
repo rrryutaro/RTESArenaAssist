@@ -3,10 +3,17 @@ from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 import i18n_helper as i18n
+from door_keys import DISPLAY_OVERLAY_SIDE, DISPLAY_OVERLAY_TOP, key_images
 from obs_overlay import ObsOverlayWindow
 from spell_effects import SpellEffectRow
 STYLES = ('A', 'B', 'C', 'D', 'E', 'F')
 MAX_PAINT_SCALE = 1.1
+_ROW_WIDTH = {'A': 208, 'B': 216, 'C': 170, 'D': 204, 'E': 218, 'F': 204}
+_KEY_SCALE = 2
+_KEY_STEP = 22
+_KEY_SLOT_W = 52
+_KEY_CARD_MIN_H = 38
+_KEY_SIDE_W = 60
 
 class SpellEffectOverlay(ObsOverlayWindow, QWidget):
 
@@ -20,6 +27,8 @@ class SpellEffectOverlay(ObsOverlayWindow, QWidget):
         self._rows: list[SpellEffectRow] = []
         self._style = 'E'
         self._top_offset = 10
+        self._keys: tuple[int, ...] = ()
+        self._key_mode: str | None = None
         self.hide()
 
     def set_capture_host(self, host) -> None:
@@ -31,12 +40,14 @@ class SpellEffectOverlay(ObsOverlayWindow, QWidget):
         if old_host is not None:
             old_host.set_spell_active(False)
 
-    def render(self, rows: list[SpellEffectRow], *, style: str, rect: tuple[int, int, int, int], foreground: bool=True) -> None:
+    def render(self, rows: list[SpellEffectRow], *, style: str, rect: tuple[int, int, int, int], foreground: bool=True, keys: tuple[int, ...]=(), key_mode: str | None=None) -> None:
         left, top, right, bottom = rect
         if not rows or right <= left or bottom <= top:
             self.clear()
             return
         self._rows = rows[:8]
+        self._keys = tuple(keys)
+        self._key_mode = key_mode if key_mode in (DISPLAY_OVERLAY_TOP, DISPLAY_OVERLAY_SIDE) else None
         self._style = style if style in STYLES else 'E'
         self._top_offset = 10
         if self._capture_host is None:
@@ -50,6 +61,7 @@ class SpellEffectOverlay(ObsOverlayWindow, QWidget):
 
     def clear(self) -> None:
         self._rows = []
+        self._keys = ()
         if self._capture_host is not None:
             self.hide()
             self._capture_host.set_spell_active(False)
@@ -58,6 +70,7 @@ class SpellEffectOverlay(ObsOverlayWindow, QWidget):
 
     def reset(self) -> None:
         self._rows = []
+        self._keys = ()
         self._capture_window_ready = False
         self.hide()
         if self._capture_host is not None:
@@ -119,6 +132,12 @@ class SpellEffectOverlay(ObsOverlayWindow, QWidget):
         painter.scale(scale, scale)
         style = self._style
         y_base = self._top_offset
+        row_width = _ROW_WIDTH.get(style, _ROW_WIDTH['E'])
+        keys = self._keys if self._key_mode else ()
+        if keys and self._key_mode == DISPLAY_OVERLAY_TOP:
+            y_base += self._paint_key_row(painter, 12, y_base, row_width, keys) + 3
+        if keys and self._key_mode == DISPLAY_OVERLAY_SIDE:
+            self._paint_key_column(painter, 12 + row_width + 6, self._top_offset, keys)
         for index, row in enumerate(self._rows):
             if style == 'D':
                 x = 12 + index % 4 * 52
@@ -154,4 +173,37 @@ class SpellEffectOverlay(ObsOverlayWindow, QWidget):
                 self._text(painter, QRectF(53, y + 2, 102, 25), row.name, size=11, bold=True)
                 self._text(painter, QRectF(152, y + 2, 74, 25), row.value, size=10, bold=True, color=row.color, align=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self._meter(painter, 53, y + 30, 166, row, height=4)
+
+    def _paint_key_row(self, painter: QPainter, x: float, y: float, width: float, keys: tuple[int, ...]) -> float:
+        images = key_images()
+        label_w = 38
+        per_line = max(1, int((width - label_w - 6) // _KEY_SLOT_W))
+        lines = (len(keys) + per_line - 1) // per_line
+        height = max(_KEY_CARD_MIN_H, 10 + lines * _KEY_STEP)
+        self._card(painter, QRectF(x, y, width, height))
+        self._text(painter, QRectF(x + 8, y + 2, label_w - 10, height - 4), i18n.tr('door_keys.label'), size=11, bold=True)
+        top = y + (height - lines * _KEY_STEP) / 2
+        for n, key in enumerate(keys):
+            image = images.get(key)
+            if image is None:
+                continue
+            kw = image.width() * _KEY_SCALE
+            kh = image.height() * _KEY_SCALE
+            kx = x + label_w + n % per_line * _KEY_SLOT_W
+            ky = top + n // per_line * _KEY_STEP + (_KEY_STEP - kh) / 2
+            painter.drawImage(QRectF(kx, ky, kw, kh), image)
+        return height
+
+    def _paint_key_column(self, painter: QPainter, x: float, y: float, keys: tuple[int, ...]) -> None:
+        images = key_images()
+        height = max(_KEY_CARD_MIN_H, 8 + len(keys) * _KEY_STEP)
+        self._card(painter, QRectF(x, y, _KEY_SIDE_W, height))
+        top = y + (height - len(keys) * _KEY_STEP) / 2
+        for n, key in enumerate(keys):
+            image = images.get(key)
+            if image is None:
+                continue
+            kw = image.width() * _KEY_SCALE
+            kh = image.height() * _KEY_SCALE
+            painter.drawImage(QRectF(x + (_KEY_SIDE_W - kw) / 2, top + n * _KEY_STEP + (_KEY_STEP - kh) / 2, kw, kh), image)
 __all__ = ['SpellEffectOverlay', 'STYLES']

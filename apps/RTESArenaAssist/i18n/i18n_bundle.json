@@ -5101,6 +5101,56 @@
           "id": 901018,
           "kind": "label",
           "debug_name": "dict_regen.later"
+        },
+        {
+          "id": 901019,
+          "kind": "label",
+          "debug_name": "door_keys.label"
+        },
+        {
+          "id": 901020,
+          "kind": "label",
+          "debug_name": "settings.door_key_display"
+        },
+        {
+          "id": 901021,
+          "kind": "label",
+          "debug_name": "settings.door_key_display_map"
+        },
+        {
+          "id": 901022,
+          "kind": "label",
+          "debug_name": "settings.door_key_display_overlay_side"
+        },
+        {
+          "id": 901023,
+          "kind": "label",
+          "debug_name": "settings.door_key_display_overlay_top"
+        },
+        {
+          "id": 901024,
+          "kind": "label",
+          "debug_name": "settings.door_key_map_horizontal"
+        },
+        {
+          "id": 901025,
+          "kind": "label",
+          "debug_name": "settings.door_key_map_orientation"
+        },
+        {
+          "id": 901026,
+          "kind": "label",
+          "debug_name": "settings.door_key_map_vertical"
+        },
+        {
+          "id": 901027,
+          "kind": "label",
+          "debug_name": "settings.door_key_note"
+        },
+        {
+          "id": 901028,
+          "kind": "label",
+          "debug_name": "settings.group_door_keys"
         }
       ]
     },
@@ -53661,6 +53711,46 @@
           "text": "Not now"
         },
         {
+          "id": 901019,
+          "text": "Keys"
+        },
+        {
+          "id": 901020,
+          "text": "Show in"
+        },
+        {
+          "id": 901021,
+          "text": "Assist map (recommended)"
+        },
+        {
+          "id": 901022,
+          "text": "Beside the ongoing-spell display"
+        },
+        {
+          "id": 901023,
+          "text": "Top row of the ongoing-spell display"
+        },
+        {
+          "id": 901024,
+          "text": "Horizontal"
+        },
+        {
+          "id": 901025,
+          "text": "Map layout"
+        },
+        {
+          "id": 901026,
+          "text": "Vertical"
+        },
+        {
+          "id": 901027,
+          "text": "On the map, keys are shown whenever you hold them, whether or not ongoing spells are shown. In the ongoing-spell display, keys are shown only while that display is drawn (it covers the game's key column)."
+        },
+        {
+          "id": 901028,
+          "text": "Held keys"
+        },
+        {
           "id": 902000,
           "text": "Mage"
         },
@@ -83268,6 +83358,46 @@
         {
           "id": 901018,
           "text": "今回は更新しない"
+        },
+        {
+          "id": 901019,
+          "text": "鍵"
+        },
+        {
+          "id": 901020,
+          "text": "表示先"
+        },
+        {
+          "id": 901021,
+          "text": "Assist のマップ（推奨）"
+        },
+        {
+          "id": 901022,
+          "text": "持続魔法の表示の右隣"
+        },
+        {
+          "id": 901023,
+          "text": "持続魔法の表示の先頭の行"
+        },
+        {
+          "id": 901024,
+          "text": "横並び"
+        },
+        {
+          "id": 901025,
+          "text": "マップでの並び"
+        },
+        {
+          "id": 901026,
+          "text": "縦並び"
+        },
+        {
+          "id": 901027,
+          "text": "マップに表示する場合は、持続魔法の表示の有無に関係なく、鍵を持っている間は表示します。持続魔法の表示に入れる場合は、持続魔法を表示している間だけ表示します（その間はゲームの鍵の列が隠れるため）。"
+        },
+        {
+          "id": 901028,
+          "text": "持っている鍵"
         },
         {
           "id": 902000,
@@ -113687,6 +113817,46 @@
           "text": "Ahora no"
         },
         {
+          "id": 901019,
+          "text": "Llaves"
+        },
+        {
+          "id": 901020,
+          "text": "Mostrar en"
+        },
+        {
+          "id": 901021,
+          "text": "Mapa de Assist (recomendado)"
+        },
+        {
+          "id": 901022,
+          "text": "Junto a la vista de hechizos activos"
+        },
+        {
+          "id": 901023,
+          "text": "Fila superior de la vista de hechizos activos"
+        },
+        {
+          "id": 901024,
+          "text": "Horizontal"
+        },
+        {
+          "id": 901025,
+          "text": "Disposición en el mapa"
+        },
+        {
+          "id": 901026,
+          "text": "Vertical"
+        },
+        {
+          "id": 901027,
+          "text": "En el mapa, las llaves se muestran mientras las tengas, haya o no hechizos activos a la vista. En la vista de hechizos activos solo se muestran mientras esa vista está dibujada (tapa la columna de llaves del juego)."
+        },
+        {
+          "id": 901028,
+          "text": "Llaves en posesión"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -143294,6 +143464,46 @@
         {
           "id": 901018,
           "text": "Nicht jetzt"
+        },
+        {
+          "id": 901019,
+          "text": "Schlüssel"
+        },
+        {
+          "id": 901020,
+          "text": "Anzeigen in"
+        },
+        {
+          "id": 901021,
+          "text": "Assist-Karte (empfohlen)"
+        },
+        {
+          "id": 901022,
+          "text": "Neben der Anzeige anhaltender Zauber"
+        },
+        {
+          "id": 901023,
+          "text": "Oberste Zeile der Anzeige anhaltender Zauber"
+        },
+        {
+          "id": 901024,
+          "text": "Horizontal"
+        },
+        {
+          "id": 901025,
+          "text": "Anordnung auf der Karte"
+        },
+        {
+          "id": 901026,
+          "text": "Vertikal"
+        },
+        {
+          "id": 901027,
+          "text": "Auf der Karte werden Schlüssel angezeigt, solange du sie trägst – unabhängig von der Zauberanzeige. In der Anzeige anhaltender Zauber erscheinen sie nur, während diese gezeichnet wird (sie verdeckt die Schlüsselspalte des Spiels)."
+        },
+        {
+          "id": 901028,
+          "text": "Getragene Schlüssel"
         },
         {
           "id": 902000,
@@ -172905,6 +173115,46 @@
           "text": "Pas maintenant"
         },
         {
+          "id": 901019,
+          "text": "Clés"
+        },
+        {
+          "id": 901020,
+          "text": "Afficher dans"
+        },
+        {
+          "id": 901021,
+          "text": "Carte d'Assist (recommandé)"
+        },
+        {
+          "id": 901022,
+          "text": "À côté de l'affichage des sorts actifs"
+        },
+        {
+          "id": 901023,
+          "text": "Première ligne de l'affichage des sorts actifs"
+        },
+        {
+          "id": 901024,
+          "text": "Horizontale"
+        },
+        {
+          "id": 901025,
+          "text": "Disposition sur la carte"
+        },
+        {
+          "id": 901026,
+          "text": "Verticale"
+        },
+        {
+          "id": 901027,
+          "text": "Sur la carte, les clés s'affichent tant que vous les possédez, que les sorts actifs soient affichés ou non. Dans l'affichage des sorts actifs, elles n'apparaissent que pendant que cet affichage est dessiné (il masque la colonne de clés du jeu)."
+        },
+        {
+          "id": 901028,
+          "text": "Clés en votre possession"
+        },
+        {
           "id": 902000,
           "text": "Mage"
         },
@@ -202512,6 +202762,46 @@
         {
           "id": 901018,
           "text": "Non ora"
+        },
+        {
+          "id": 901019,
+          "text": "Chiavi"
+        },
+        {
+          "id": 901020,
+          "text": "Mostra in"
+        },
+        {
+          "id": 901021,
+          "text": "Mappa di Assist (consigliato)"
+        },
+        {
+          "id": 901022,
+          "text": "Accanto alla vista degli incantesimi attivi"
+        },
+        {
+          "id": 901023,
+          "text": "Prima riga della vista degli incantesimi attivi"
+        },
+        {
+          "id": 901024,
+          "text": "Orizzontale"
+        },
+        {
+          "id": 901025,
+          "text": "Disposizione sulla mappa"
+        },
+        {
+          "id": 901026,
+          "text": "Verticale"
+        },
+        {
+          "id": 901027,
+          "text": "Sulla mappa le chiavi sono mostrate finché le possiedi, che gli incantesimi attivi siano visibili o no. Nella vista degli incantesimi attivi compaiono solo mentre quella vista è disegnata (copre la colonna delle chiavi del gioco)."
+        },
+        {
+          "id": 901028,
+          "text": "Chiavi possedute"
         },
         {
           "id": 902000,
@@ -232123,6 +232413,46 @@
           "text": "Не сейчас"
         },
         {
+          "id": 901019,
+          "text": "Ключи"
+        },
+        {
+          "id": 901020,
+          "text": "Где показывать"
+        },
+        {
+          "id": 901021,
+          "text": "Карта Assist (рекомендуется)"
+        },
+        {
+          "id": 901022,
+          "text": "Рядом с показом действующих заклинаний"
+        },
+        {
+          "id": 901023,
+          "text": "Верхняя строка показа действующих заклинаний"
+        },
+        {
+          "id": 901024,
+          "text": "Горизонтально"
+        },
+        {
+          "id": 901025,
+          "text": "Расположение на карте"
+        },
+        {
+          "id": 901026,
+          "text": "Вертикально"
+        },
+        {
+          "id": 901027,
+          "text": "На карте ключи показываются, пока они у вас есть, независимо от показа действующих заклинаний. В показе действующих заклинаний они видны, только пока он отображается (он закрывает столбец ключей в игре)."
+        },
+        {
+          "id": 901028,
+          "text": "Имеющиеся ключи"
+        },
+        {
           "id": 902000,
           "text": "Маг"
         },
@@ -261730,6 +262060,46 @@
         {
           "id": 901018,
           "text": "暂不更新"
+        },
+        {
+          "id": 901019,
+          "text": "钥匙"
+        },
+        {
+          "id": 901020,
+          "text": "显示位置"
+        },
+        {
+          "id": 901021,
+          "text": "Assist 地图（推荐）"
+        },
+        {
+          "id": 901022,
+          "text": "持续法术显示的右侧"
+        },
+        {
+          "id": 901023,
+          "text": "持续法术显示的第一行"
+        },
+        {
+          "id": 901024,
+          "text": "横向"
+        },
+        {
+          "id": 901025,
+          "text": "地图中的排列"
+        },
+        {
+          "id": 901026,
+          "text": "纵向"
+        },
+        {
+          "id": 901027,
+          "text": "显示在地图上时，无论是否显示持续法术，只要持有钥匙就会显示。放入持续法术显示时，仅在该显示绘制期间显示（此时游戏的钥匙栏会被遮住）。"
+        },
+        {
+          "id": 901028,
+          "text": "持有的钥匙"
         },
         {
           "id": 902000,
@@ -291341,6 +291711,46 @@
           "text": "Agora não"
         },
         {
+          "id": 901019,
+          "text": "Chaves"
+        },
+        {
+          "id": 901020,
+          "text": "Mostrar em"
+        },
+        {
+          "id": 901021,
+          "text": "Mapa do Assist (recomendado)"
+        },
+        {
+          "id": 901022,
+          "text": "Ao lado da exibição de magias em andamento"
+        },
+        {
+          "id": 901023,
+          "text": "Linha superior da exibição de magias em andamento"
+        },
+        {
+          "id": 901024,
+          "text": "Horizontal"
+        },
+        {
+          "id": 901025,
+          "text": "Disposição no mapa"
+        },
+        {
+          "id": 901026,
+          "text": "Vertical"
+        },
+        {
+          "id": 901027,
+          "text": "No mapa, as chaves aparecem enquanto você as tiver, com ou sem magias em andamento exibidas. Na exibição de magias em andamento, aparecem só enquanto ela estiver desenhada (ela cobre a coluna de chaves do jogo)."
+        },
+        {
+          "id": 901028,
+          "text": "Chaves em posse"
+        },
+        {
           "id": 902000,
           "text": "Mago"
         },
@@ -320948,6 +321358,46 @@
         {
           "id": 901018,
           "text": "Nie teraz"
+        },
+        {
+          "id": 901019,
+          "text": "Klucze"
+        },
+        {
+          "id": 901020,
+          "text": "Pokaż w"
+        },
+        {
+          "id": 901021,
+          "text": "Mapa Assist (zalecane)"
+        },
+        {
+          "id": 901022,
+          "text": "Obok widoku trwających zaklęć"
+        },
+        {
+          "id": 901023,
+          "text": "Górny wiersz widoku trwających zaklęć"
+        },
+        {
+          "id": 901024,
+          "text": "Poziomy"
+        },
+        {
+          "id": 901025,
+          "text": "Układ na mapie"
+        },
+        {
+          "id": 901026,
+          "text": "Pionowy"
+        },
+        {
+          "id": 901027,
+          "text": "Na mapie klucze są widoczne, dopóki je masz, niezależnie od widoku trwających zaklęć. W widoku trwających zaklęć pojawiają się tylko wtedy, gdy ten widok jest rysowany (zasłania on kolumnę kluczy w grze)."
+        },
+        {
+          "id": 901028,
+          "text": "Posiadane klucze"
         },
         {
           "id": 902000,
@@ -350559,6 +351009,46 @@
           "text": "이번에는 업데이트하지 않음"
         },
         {
+          "id": 901019,
+          "text": "열쇠"
+        },
+        {
+          "id": 901020,
+          "text": "표시 위치"
+        },
+        {
+          "id": 901021,
+          "text": "Assist 지도 (권장)"
+        },
+        {
+          "id": 901022,
+          "text": "지속 마법 표시의 오른쪽"
+        },
+        {
+          "id": 901023,
+          "text": "지속 마법 표시의 맨 위 행"
+        },
+        {
+          "id": 901024,
+          "text": "가로"
+        },
+        {
+          "id": 901025,
+          "text": "지도에서의 배치"
+        },
+        {
+          "id": 901026,
+          "text": "세로"
+        },
+        {
+          "id": 901027,
+          "text": "지도에 표시하면 지속 마법 표시 여부와 관계없이 열쇠를 가지고 있는 동안 표시합니다. 지속 마법 표시에 넣으면 그 표시가 그려지는 동안만 표시합니다 (그동안 게임의 열쇠 줄이 가려지므로)."
+        },
+        {
+          "id": 901028,
+          "text": "보유한 열쇠"
+        },
+        {
           "id": 902000,
           "text": "마법사"
         },
@@ -380166,6 +380656,46 @@
         {
           "id": 901018,
           "text": "暫不更新"
+        },
+        {
+          "id": 901019,
+          "text": "鑰匙"
+        },
+        {
+          "id": 901020,
+          "text": "顯示位置"
+        },
+        {
+          "id": 901021,
+          "text": "Assist 地圖（建議）"
+        },
+        {
+          "id": 901022,
+          "text": "持續法術顯示的右側"
+        },
+        {
+          "id": 901023,
+          "text": "持續法術顯示的第一列"
+        },
+        {
+          "id": 901024,
+          "text": "橫向"
+        },
+        {
+          "id": 901025,
+          "text": "地圖中的排列"
+        },
+        {
+          "id": 901026,
+          "text": "縱向"
+        },
+        {
+          "id": 901027,
+          "text": "顯示在地圖上時，無論是否顯示持續法術，只要持有鑰匙就會顯示。放入持續法術顯示時，僅在該顯示繪製期間顯示（此時遊戲的鑰匙欄會被遮住）。"
+        },
+        {
+          "id": 901028,
+          "text": "持有的鑰匙"
         },
         {
           "id": 902000,

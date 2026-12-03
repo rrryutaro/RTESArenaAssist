@@ -1378,8 +1378,10 @@ def _poll_display_phase(w, *, _active_facility_name, _b30, _combat_map_result, _
         _reset_text_window_probe(w)
     from normal_play.combat_info_module import poll_combat_info
     poll_combat_info(w, gameplay=_arena_overlay_gameplay, map_result=_combat_map_result)
+    from normal_play.door_key_module import poll_door_keys
+    _door_key_overlay = poll_door_keys(w, in_play=_top_is_normal_play, loading=bool(_loading_active))
     from normal_play.spell_effect_module import poll_spell_effects
-    poll_spell_effects(w, gameplay=_arena_overlay_gameplay)
+    poll_spell_effects(w, gameplay=_arena_overlay_gameplay, door_key_overlay=_door_key_overlay)
     if ui_router is not None:
         ui_router.flush_poll_display()
 

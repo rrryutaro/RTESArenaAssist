@@ -90,6 +90,9 @@ def resolve_action_text_color_index(analyzer, anchor: int) -> int | None:
     pal = read_palette(analyzer, anchor)
     if pal is None:
         return None
+    return action_text_color_index_in(pal)
+
+def action_text_color_index_in(pal: bytes) -> int | None:
     want = bytes(ACTION_TEXT_RGB)
     for index in range(256):
         if pal[index * 3:index * 3 + 3] == want:

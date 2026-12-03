@@ -968,6 +968,32 @@ def build_combat_tab(dlg: '_SettingsDialog') -> QWidget:
     dlg._spell_effect_arena_cb.toggled.connect(dlg._spell_effect_time_unit_combo.setEnabled)
     dlg._spell_effect_arena_style_combo.setEnabled(dlg._spell_effect_arena_cb.isChecked())
     dlg._spell_effect_time_unit_combo.setEnabled(dlg._spell_effect_arena_cb.isChecked())
+    key_group = QGroupBox(combat_ja('settings.group_door_keys'))
+    key_form = QFormLayout(key_group)
+    key_form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+    key_form.setSpacing(6)
+    outer.addWidget(key_group)
+    dlg._door_key_display_combo = QComboBox()
+    for key in ('map', 'overlay_top', 'overlay_side'):
+        dlg._door_key_display_combo.addItem(combat_ja(f'settings.door_key_display_{key}'), key)
+    _key_index = dlg._door_key_display_combo.findData(settings.get('door_key_display', 'map'))
+    dlg._door_key_display_combo.setCurrentIndex(_key_index if _key_index >= 0 else 0)
+    key_form.addRow(combat_ja('settings.door_key_display') + ':', dlg._door_key_display_combo)
+    dlg._door_key_orientation_combo = QComboBox()
+    for key in ('vertical', 'horizontal'):
+        dlg._door_key_orientation_combo.addItem(combat_ja(f'settings.door_key_map_{key}'), key)
+    _orient_index = dlg._door_key_orientation_combo.findData(settings.get('door_key_map_orientation', 'vertical'))
+    dlg._door_key_orientation_combo.setCurrentIndex(_orient_index if _orient_index >= 0 else 0)
+    key_form.addRow(combat_ja('settings.door_key_map_orientation') + ':', dlg._door_key_orientation_combo)
+    key_note = QLabel(combat_ja('settings.door_key_note'))
+    key_note.setObjectName('dimLabel')
+    key_note.setWordWrap(True)
+    key_form.addRow('', key_note)
+
+    def _sync_door_key_orientation() -> None:
+        dlg._door_key_orientation_combo.setEnabled(dlg._door_key_display_combo.currentData() == 'map')
+    dlg._door_key_display_combo.currentIndexChanged.connect(lambda _i: _sync_door_key_orientation())
+    _sync_door_key_orientation()
     dlg._combat_tab_group, tab_form = _add_group('settings.group_translate_tab')
     dlg._combat_tab_mode_combo = QComboBox()
     for key in ('none', 'both', 'full'):

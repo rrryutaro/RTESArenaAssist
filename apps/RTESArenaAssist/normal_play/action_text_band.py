@@ -1,10 +1,11 @@
 from __future__ import annotations
 import logging
+import zlib
 from dataclasses import dataclass
 from typing import Optional
 import arena_font
 from assist_log import recog as _recog
-from screen_detector import SCREEN_BUFFER_OFFSET, action_text_full_band_addr, action_text_ink_rows, resolve_action_text_color_index
+from screen_detector import SCREEN_BUFFER_OFFSET, action_text_color_index_in, action_text_full_band_addr, action_text_ink_rows, read_palette
 from screen_display_copy import display_copies as _display_copies, drop_extra as _drop_extra, main_copy_unreadable as _main_copy_unreadable, verify_on_request as _verify_on_request
 _log = logging.getLogger('RTESArenaAssist')
 
@@ -41,6 +42,34 @@ def _font(w) -> arena_font.ActionFont | None:
         _recog(_log, '帯の文の同定: フォントが読めないため行わない')
     return font
 
+def _text_color(w, analyzer, anchor: int) -> int | None:
+    pal = read_palette(analyzer, anchor)
+    if pal is None:
+        _note_unread(w, 'パレットが読めない')
+        return None
+    color = action_text_color_index_in(pal)
+    if color is not None:
+        if color != getattr(w, '_band_color', None):
+            _recog(_log, '赤文字の色: 番号 %d（いまのパレットから引いた）', color)
+        w._band_color = color
+        w._band_color_kept = False
+        return color
+    kept = getattr(w, '_band_color', None)
+    if kept is not None and (not getattr(w, '_band_color_kept', False)):
+        w._band_color_kept = True
+        _recog(_log, '赤文字の色: いまのパレットに無いため、前に引いた番号 %d を使う（%s）', kept, _palette_print(pal))
+    if kept is None:
+        _note_unread(w, 'パレットに赤文字の色が無く、前に引いた番号も無い', _palette_print(pal))
+    return kept
+
+def _palette_print(pal: bytes) -> str:
+    return 'crc32=%08X 先頭=%s' % (zlib.crc32(pal) & 4294967295, pal[3:9].hex())
+
+def _note_unread(w, reason: str, detail: str='') -> None:
+    if reason != getattr(w, '_band_unread_reason', None):
+        w._band_unread_reason = reason
+        _recog(_log, '赤文字の帯を読めない: %s', '%s（%s）' % (reason, detail) if detail else reason)
+
 def _read_extra_inks(w, analyzer, color: int, extras) -> tuple:
     inks = []
     for base in tuple(extras):
@@ -60,7 +89,7 @@ def _read_ink(w, b30: dict):
     anchor = getattr(w, '_anchor', None)
     if analyzer is None or not anchor:
         return None
-    color = resolve_action_text_color_index(analyzer, anchor)
+    color = _text_color(w, analyzer, anchor)
     if color is None:
         return None
     copies = _display_copies(w)
@@ -71,9 +100,11 @@ def _read_ink(w, b30: dict):
     except (OSError, AttributeError, RuntimeError):
         block = None
     if not block or len(block) < size:
+        _note_unread(w, '帯が読めない', '先頭 0x%X・%s' % (base, '写し' if copies.main is not None else '合成側'))
         if copies.main is not None:
             _main_copy_unreadable(w)
         return None
+    w._band_unread_reason = None
     return (action_text_ink_rows(block, color), _read_extra_inks(w, analyzer, color, copies.extras))
 
 def poll_action_text_band(w, *, b30: dict, active: bool, in_play: bool=True) -> BandObservation:
@@ -140,4 +171,7 @@ def shutdown_band(w) -> None:
     w._band_font = None
     w._band_font_tried = False
     w._band_episode = 0
+    w._band_color = None
+    w._band_color_kept = False
+    w._band_unread_reason = None
 __all__ = ['BandObservation', 'IDLE', 'poll_action_text_band', 'current_band', 'release_band', 'shutdown_band']

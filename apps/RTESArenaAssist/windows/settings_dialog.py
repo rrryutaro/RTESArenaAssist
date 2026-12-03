@@ -843,6 +843,14 @@ class _SettingsDialog(QDialog):
         return self._spell_effect_time_unit_combo.currentData() or 'rounds'
 
     @property
+    def door_key_display(self) -> str:
+        return self._door_key_display_combo.currentData() or 'map'
+
+    @property
+    def door_key_map_orientation(self) -> str:
+        return self._door_key_orientation_combo.currentData() or 'vertical'
+
+    @property
     def combat_translate_tab_mode(self) -> str:
         return self._combat_tab_mode_combo.currentData() or 'both'
 
