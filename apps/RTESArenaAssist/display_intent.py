@@ -56,6 +56,7 @@ class DisplayIntent:
     speech_event_id: Optional[int] = None
     speech_cues: tuple[SpeechCue, ...] = ()
     log_enabled: bool = True
+    gate_as_ownerless: bool = False
 
     @classmethod
     def translation(cls, panel_owner: str, en: str, ja: str, *, mode: Optional[str]='translate', panel_en: Optional[str]=None, panel_ja: Optional[str]=None, update_panel: bool=True, update_tab: bool=True, keep_owner: bool=False, clear_place_list: bool=False, priority: int=0, reason: str='', allowed_current_owners: Optional[tuple[str, ...]]=None, speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', log_enabled: bool=True, floor_mode: Optional[str]=None) -> 'DisplayIntent':
@@ -63,7 +64,7 @@ class DisplayIntent:
 
     @classmethod
     def panel_translation(cls, panel_en: str, panel_ja: str, *, priority: int=0, reason: str='', speech_role: Optional[str]=None, speech_text: Optional[str]=None, speech_action: str='replace', log_enabled: bool=True, panel_owner: str='') -> 'DisplayIntent':
-        return cls(kind='translation', panel_owner=panel_owner, mode=None, en='', ja='', panel_en=panel_en, panel_ja=panel_ja, update_tab=False, update_panel=True, keep_owner=not panel_owner, priority=priority, reason=reason, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled)
+        return cls(kind='translation', panel_owner=panel_owner, mode=None, en='', ja='', panel_en=panel_en, panel_ja=panel_ja, update_tab=False, update_panel=True, keep_owner=not panel_owner, gate_as_ownerless=bool(panel_owner), priority=priority, reason=reason, speech_role=speech_role, speech_text=speech_text, speech_action=speech_action, log_enabled=log_enabled)
 
     @classmethod
     def clear(cls, panel_owner: str='', *, mode: Optional[str]='translate', clear_place_list: bool=False, clear_travel_table: bool=False, priority: int=0, reason: str='', allowed_current_owners: Optional[tuple[str, ...]]=None, closed_owner: str='', notify_close: bool=True) -> 'DisplayIntent':

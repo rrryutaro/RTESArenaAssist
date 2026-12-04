@@ -168,16 +168,15 @@ def lookup_item(name: str) -> str:
             base_ja = lookup_item(m_ench.group(1).strip())
             if base_ja:
                 return i18n.text('item.name.enchant_format').replace('{enchant}', ench_ja).replace('{base}', base_ja)
-    for base_en, base_ja in item_names.items():
-        if name.endswith(base_en):
-            prefix = name[:len(name) - len(base_en)].strip()
-            return _compose_material_name(prefix, base_ja)
     folded_names = _item_names_casefold()
     folded = folded_names.get(name.casefold())
     if folded:
         return folded
     folded_name = name.casefold()
     best = None
+    for base_en, base_ja in item_names.items():
+        if name.endswith(base_en) and (best is None or len(base_en) > len(best[0])):
+            best = (base_en, base_ja)
     for base_key, base_ja in folded_names.items():
         if folded_name.endswith(' ' + base_key) and (best is None or len(base_key) > len(best[0])):
             best = (base_key, base_ja)

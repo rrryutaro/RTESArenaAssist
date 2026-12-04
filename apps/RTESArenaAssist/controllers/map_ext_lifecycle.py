@@ -88,6 +88,9 @@ class MapExtLifecycle:
             return None
         return (self._load_arrival_seq, self._load_arrival)
 
+    def load_count(self) -> int:
+        return self._load_arrival_seq
+
     def _all_stores(self) -> list:
         return [self._store, *self._extra_stores]
 

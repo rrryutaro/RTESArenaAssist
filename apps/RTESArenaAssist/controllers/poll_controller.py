@@ -781,21 +781,41 @@ def _poll_chargen_normal_play_transition(w, *, mif_name, _img_name_early):
             _log.info('chargen: normal-play transition (%s, img=%r)', _chargen_normal_reason, _img_name_early)
     except Exception:
         _log.exception('chargen normal-play transition failed')
+_LOAD_CONFIRM_WAIT_POLLS = 8
+
+def _lifecycle_load_count() -> int:
+    try:
+        from controllers.map_ext_lifecycle import get_lifecycle
+        return int(get_lifecycle().load_count())
+    except Exception:
+        return 0
 
 def _poll_resolve_loading_state(w, *, _img_name_early):
     _img_name_early_upper = (_img_name_early or '').upper()
     _loadsave_now = _img_name_early_upper == LOADSAVE_IMG
     _loadsave_prev = w._loading_loadsave_seen_prev
+    _load_count = _lifecycle_load_count()
     if _loadsave_now:
+        if not _loadsave_prev:
+            w._loadsave_entry_load_count = _load_count
         _loading_active = False
         w._loading_state_post_remaining = 0
-    elif _loadsave_prev:
-        if _img_name_early_upper == SYSTEM_MENU_IMG:
-            _loading_active = False
-            w._loading_state_post_remaining = 0
-        else:
+        w._loading_await_load_remaining = 0
+    elif _loadsave_prev and _img_name_early_upper == SYSTEM_MENU_IMG:
+        _loading_active = False
+        w._loading_state_post_remaining = 0
+        w._loading_await_load_remaining = 0
+    elif _loadsave_prev or getattr(w, '_loading_await_load_remaining', 0) > 0:
+        if _loadsave_prev:
+            w._loading_await_load_remaining = _LOAD_CONFIRM_WAIT_POLLS
+        if _load_count != getattr(w, '_loadsave_entry_load_count', _load_count):
             _loading_active = True
             w._loading_state_post_remaining = 8
+            w._loading_await_load_remaining = 0
+            w._loadsave_entry_load_count = _load_count
+        else:
+            w._loading_await_load_remaining -= 1
+            _loading_active = False
     elif w._loading_state_post_remaining > 0:
         w._loading_state_post_remaining -= 1
         _loading_active = w._loading_state_post_remaining > 0
@@ -803,7 +823,6 @@ def _poll_resolve_loading_state(w, *, _img_name_early):
         _loading_active = False
     w._loading_state_active = _loading_active
     w._loading_loadsave_seen_prev = _loadsave_now
-    _overlay_loading = bool(_loading_active or _loadsave_now)
     _load_edge_start = _loading_active and (not getattr(w, '_loading_state_active_prev', False))
     _loading_post_settle_remaining = getattr(w, '_loading_post_settle_remaining', 0)
     if _load_edge_start:
@@ -820,7 +839,7 @@ def _poll_resolve_loading_state(w, *, _img_name_early):
         _a845_for_release = 0
     _release_completed_load_screen_owner(w, img_name=_img_name_early_upper, save_detected=_detect_save_file_write(w), loading_active=_loading_active, loading_post_settle=_loading_post_settle, screen_id=getattr(w, '_screen_id_prev', '') or '', npc_idle=_a845_for_release == 0, a845=_a845_for_release)
     w._loading_state_active_prev = _loading_active
-    return (_img_name_early_upper, _load_edge_start, _loading_post_settle, _overlay_loading, _loading_active)
+    return (_img_name_early_upper, _load_edge_start, _loading_post_settle, _loading_active)
 
 def _poll_resolve_area_and_frame(w, *, mif_name, in_interior, ui_router, field_facility_active=False):
     _resolved_area = ''
@@ -1342,7 +1361,7 @@ def _poll_facility_latch_phase(w, *, _img_name_early, _npc_phase_early, _resolve
     _poll_log_hierarchy_recognition_post_session(w, _resolved_area=_resolved_area, in_interior=in_interior, _npc_phase_early=_npc_phase_early, mif_name=mif_name, _img_name_early=_img_name_early, interior_mif_name=interior_mif_name, interior_raw=interior_raw)
     return (_active_facility_name, _facility_active_now)
 
-def _poll_display_phase(w, *, _active_facility_name, _b30, _combat_map_result, _b30_dialog_active, _b30_dialog_active_prev, _b30_img_name, _b30_red_changed, _instore_resp_handled, _inventory_screen_now, _loading_post_settle, _loading_active, _newpop_gate, _npc_dialog_changed, _npc_phase_early, _overlay_loading, _poll_hierarchy_area, _resolved_area, _screen_display_active, _facility_surface_front, _screen_id, _screen_name, _shop_buy_active, _shop_img_name, _shop_menu_visible, _shop_state, _top_is_normal_play, _travel_view, in_interior, inf_name, mif_name, npc_dialog, player_floor, rt_x, rt_z, ui_router):
+def _poll_display_phase(w, *, _active_facility_name, _b30, _combat_map_result, _b30_dialog_active, _b30_dialog_active_prev, _b30_img_name, _b30_red_changed, _instore_resp_handled, _inventory_screen_now, _loading_post_settle, _loading_active, _newpop_gate, _npc_dialog_changed, _npc_phase_early, _poll_hierarchy_area, _resolved_area, _screen_display_active, _facility_surface_front, _screen_id, _screen_name, _shop_buy_active, _shop_img_name, _shop_menu_visible, _shop_state, _top_is_normal_play, _travel_view, in_interior, inf_name, mif_name, npc_dialog, player_floor, rt_x, rt_z, ui_router):
     _poll_display_copy(w, gameplay=bool(_top_is_normal_play and _b30.get('in_gameplay')))
     if _top_is_normal_play:
         _poll_cinematic_dispatch(w, _b30)
@@ -1419,7 +1438,7 @@ class PollController:
             _npc_phase_early, _img_name_early, _foreground_ptr_early = _poll_read_npc_phase_and_img(w)
             _resolved_area, _poll_hierarchy_area = _poll_resolve_area_and_frame(w, mif_name=mif_name, in_interior=in_interior, ui_router=ui_router, field_facility_active=_field_facility_active)
             _poll_chargen_normal_play_transition(w, mif_name=mif_name, _img_name_early=_img_name_early)
-            _img_name_early_upper, _load_edge_start, _loading_post_settle, _overlay_loading, _loading_active = _poll_resolve_loading_state(w, _img_name_early=_img_name_early)
+            _img_name_early_upper, _load_edge_start, _loading_post_settle, _loading_active = _poll_resolve_loading_state(w, _img_name_early=_img_name_early)
             _shop_img_name = _img_name_early_upper
             _active_at_start = w._session_manager.active_session()
             _active_facility_at_start = _active_at_start.name if _active_at_start is not None and getattr(_active_at_start, 'is_facility_session', False) else ''
@@ -1524,7 +1543,7 @@ class PollController:
                 w._npc_dialog_prev = npc_dialog
             if _top_is_normal_play:
                 _poll_status_popup(w, entry_handled=_entry_handled)
-            _poll_display_phase(w, _active_facility_name=_active_facility_name, _b30=_b30, _combat_map_result=_combat_map_result, _b30_dialog_active=_b30_dialog_active, _b30_dialog_active_prev=_b30_dialog_active_prev, _b30_img_name=_b30_img_name, _b30_red_changed=_b30_red_changed, _instore_resp_handled=_instore_resp_handled, _inventory_screen_now=_inventory_screen_now, _loading_post_settle=_loading_post_settle, _loading_active=_loading_active, _newpop_gate=_newpop_gate, _npc_dialog_changed=_npc_dialog_changed, _npc_phase_early=_npc_phase_early, _overlay_loading=_overlay_loading, _poll_hierarchy_area=_poll_hierarchy_area, _resolved_area=_resolved_area, _screen_display_active=_screen_display_active, _facility_surface_front=_facility_surface_front, _screen_id=_screen_id, _screen_name=_screen_name, _shop_buy_active=_shop_buy_active, _shop_img_name=_shop_img_name, _shop_menu_visible=_shop_menu_visible, _shop_state=_shop_state, _top_is_normal_play=_top_is_normal_play, _travel_view=_travel_view, in_interior=in_interior, inf_name=inf_name, mif_name=mif_name, npc_dialog=npc_dialog, player_floor=player_floor, rt_x=rt_x, rt_z=rt_z, ui_router=ui_router)
+            _poll_display_phase(w, _active_facility_name=_active_facility_name, _b30=_b30, _combat_map_result=_combat_map_result, _b30_dialog_active=_b30_dialog_active, _b30_dialog_active_prev=_b30_dialog_active_prev, _b30_img_name=_b30_img_name, _b30_red_changed=_b30_red_changed, _instore_resp_handled=_instore_resp_handled, _inventory_screen_now=_inventory_screen_now, _loading_post_settle=_loading_post_settle, _loading_active=_loading_active, _newpop_gate=_newpop_gate, _npc_dialog_changed=_npc_dialog_changed, _npc_phase_early=_npc_phase_early, _poll_hierarchy_area=_poll_hierarchy_area, _resolved_area=_resolved_area, _screen_display_active=_screen_display_active, _facility_surface_front=_facility_surface_front, _screen_id=_screen_id, _screen_name=_screen_name, _shop_buy_active=_shop_buy_active, _shop_img_name=_shop_img_name, _shop_menu_visible=_shop_menu_visible, _shop_state=_shop_state, _top_is_normal_play=_top_is_normal_play, _travel_view=_travel_view, in_interior=in_interior, inf_name=inf_name, mif_name=mif_name, npc_dialog=npc_dialog, player_floor=player_floor, rt_x=rt_x, rt_z=rt_z, ui_router=ui_router)
         except OSError:
             w._disconnect()
         except Exception as exc:

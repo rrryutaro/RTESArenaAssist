@@ -26,7 +26,8 @@ def resolve_coord_transition(*, loc, prev_loc, in_transition: bool, pre_coord: O
                 return _RELEASED
             return TransitionGateResult(in_transition=True, pre_coord=pre_coord, shown=False, pre_loc=pre_loc, load_pending=True)
         arrival_confirmed = arrival_match and (not is_loading)
-        if pre_coord is None or coord != pre_coord or arrival_confirmed:
+        moved = pre_coord is None or coord != pre_coord
+        if moved and (not is_loading) or arrival_confirmed:
             return _RELEASED
         if pre_loc is not None and loc == pre_loc:
             return _RELEASED

@@ -2,12 +2,14 @@ from __future__ import annotations
 import re
 import i18n_helper as i18n
 _ITEM_NAME_DICT: dict[str, str] | None = None
+_ITEM_NAME_FOLDED: tuple | None = None
 _MATERIALS: list[tuple[str, str]] | None = None
 _ENCHANT_RE = re.compile('^(.+?) (of .+)$')
 
 def invalidate_caches() -> None:
-    global _ITEM_NAME_DICT, _MATERIALS
+    global _ITEM_NAME_DICT, _ITEM_NAME_FOLDED, _MATERIALS
     _ITEM_NAME_DICT = None
+    _ITEM_NAME_FOLDED = None
     _MATERIALS = None
 
 def _item_name_dict() -> dict[str, str]:
@@ -29,6 +31,24 @@ def _item_name_dict() -> dict[str, str]:
                 out.setdefault(en, ja)
         _ITEM_NAME_DICT = out
     return _ITEM_NAME_DICT
+
+def _direct_name(en: str) -> str | None:
+    global _ITEM_NAME_FOLDED
+    name_dict = _item_name_dict()
+    if en in name_dict:
+        return name_dict[en]
+    if _ITEM_NAME_FOLDED is None or _ITEM_NAME_FOLDED[0] is not name_dict:
+        folded: dict[str, str] = {}
+        ambiguous: set[str] = set()
+        for key_en, tr in name_dict.items():
+            key = key_en.casefold()
+            if key in folded and folded[key] != tr:
+                ambiguous.add(key)
+            folded.setdefault(key, tr)
+        for key in ambiguous:
+            folded.pop(key, None)
+        _ITEM_NAME_FOLDED = (name_dict, folded)
+    return _ITEM_NAME_FOLDED[1].get(en.casefold())
 
 def _section_pairs(section_name: str) -> list[tuple[str, str]]:
     out: dict[str, str] = {}
@@ -73,9 +93,9 @@ def _materials() -> list[tuple[str, str]]:
     return _MATERIALS
 
 def _plain_name_ja(en: str) -> str | None:
-    name_dict = _item_name_dict()
-    if en in name_dict:
-        return name_dict[en]
+    direct = _direct_name(en)
+    if direct:
+        return direct
     stripped: list[str] = []
     base_en = en
     changed = True
@@ -90,7 +110,7 @@ def _plain_name_ja(en: str) -> str | None:
                 break
     if not stripped:
         return None
-    base_ja = name_dict.get(base_en)
+    base_ja = _direct_name(base_en)
     if not base_ja:
         return None
     fmt = i18n.text('item.name.material_format')

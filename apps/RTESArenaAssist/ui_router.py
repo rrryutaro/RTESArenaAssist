@@ -234,7 +234,7 @@ class UiRouter:
         if intent.kind == 'translation':
             if not intent.keep_owner:
                 self._window._panel_owner = intent.panel_owner
-                self._owner_shows_panel_only = not intent.update_tab
+                self._owner_shows_panel_only = intent.gate_as_ownerless
             return
         if intent.kind in self._OWNER_WRITING_KINDS:
             self._window._panel_owner = intent.panel_owner

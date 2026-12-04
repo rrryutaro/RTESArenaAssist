@@ -68,6 +68,7 @@ class CityMapSession(MapSessionBase):
         if ctx.location_ref != self._city_ref:
             from services.facility_name_store import get_store
             get_store().clear()
+            self.reset_coordinate_continuity()
             self._city_ref = ctx.location_ref
             self._city_name = ctx.location_ref.name if ctx.location_ref is not None else None
             self._load_city_grid(ctx.location_ref)
@@ -132,6 +133,8 @@ class CityMapSession(MapSessionBase):
 
     def _update_player_position(self, x: float | None, y: float | None) -> None:
         if x is None or y is None:
+            self._player_x = None
+            self._player_y = None
             return
         raw_x, raw_y = (int(x), int(y))
         if self._map1 is None:
