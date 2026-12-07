@@ -1,5 +1,5 @@
-__version__ = '0.2.39'
-__build__ = 4
+__version__ = '0.2.40'
+__build__ = 2
 __dev__ = False
 
 def version_string() -> str:

@@ -6,7 +6,7 @@ import i18n_helper as i18n
 from assist_log import recog as _recog
 from combat_info import CombatEvent, CombatTracker, CombatView, read_combat_snapshot_detailed
 from combat_visibility import visible_enemy_slots
-from combat_text_ja import COMBAT_MESSAGE_TEMPLATE_SETTINGS, english_enemy_name_from_item, localized_enemy_name_from_item, format_combat_message, text as combat_ja
+from combat_text_ja import COMBAT_MESSAGE_TEMPLATE_SETTINGS, english_enemy_name_from_item, localized_enemy_name_from_item, format_combat_message, format_player_damage_message, text as combat_ja
 from combat_widgets import CombatOverlay
 from display_intent import DisplayIntent, SpeechCue
 from normal_play.map.base import MapPollResult
@@ -77,6 +77,10 @@ def _message(kind: str, **values) -> str:
     template = settings.get(COMBAT_MESSAGE_TEMPLATE_SETTINGS[kind], '')
     return format_combat_message(kind, template, **values)
 
+def _player_damage_message(event: CombatEvent, name: str) -> str:
+    template = settings.get(COMBAT_MESSAGE_TEMPLATE_SETTINGS['player_damage'], '')
+    return format_player_damage_message(template, name=name, damage=event.amount, hp=event.player_hp, max_hp=event.player_max_hp, level=event.enemy.level if event.enemy is not None else 0)
+
 def _short_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_names) -> str:
     if event.enemy is not None:
         en, ja = enemy_names(event.enemy)
@@ -95,7 +99,7 @@ def _short_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_name
         return f'{name}  -{event.amount} HP  {hp}/{event.enemy.max_hp}'
     if event.kind == 'player_damage':
         if translated:
-            return _message('player_damage', damage=event.amount, hp=event.player_hp, max_hp=event.player_max_hp)
+            return _player_damage_message(event, name)
         return f'Damage received  -{event.amount} HP  {event.player_hp}/{event.player_max_hp}'
     if event.kind == 'enemy_defeated':
         suffix = f'  +{event.experience_gain} XP' if event.experience_gain else ''
@@ -135,7 +139,7 @@ def _sentence_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_n
     if event.kind == 'enemy_damage':
         return _message('enemy_damage', name=name, damage=event.amount, hp=max(0, event.enemy.hp), max_hp=event.enemy.max_hp, level=event.enemy.level)
     if event.kind == 'player_damage':
-        return _message('player_damage', damage=event.amount, hp=event.player_hp, max_hp=event.player_max_hp)
+        return _player_damage_message(event, name)
     if event.kind == 'enemy_defeated':
         defeated = _message('defeated', name=name, damage=event.amount, xp=event.experience_gain, level=event.enemy.level)
         if event.experience_gain:

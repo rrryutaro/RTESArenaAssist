@@ -1,9 +1,11 @@
 from __future__ import annotations
 from string import Formatter
 import i18n_helper as i18n
-DEFAULT_COMBAT_MESSAGE_TEMPLATES = {'encounter': '{name}が あらわれた！', 'enemy_damage': '{name}に {damage}の ダメージ！', 'player_damage': '{damage}の ダメージを うけた！', 'defeated': '{name}を たおした！', 'experience': '{xp}ポイントの けいけんちを かくとく！'}
+DEFAULT_COMBAT_MESSAGE_TEMPLATES = {'encounter': '{name}が あらわれた！', 'enemy_damage': '{name}に {damage}の ダメージ！', 'player_damage': '{name}から {damage}の ダメージを うけた！', 'defeated': '{name}を たおした！', 'experience': '{xp}ポイントの けいけんちを かくとく！'}
+DEFAULT_ANONYMOUS_PLAYER_DAMAGE_TEMPLATE = '{damage}の ダメージを うけた！'
+_ANONYMOUS_PLAYER_DAMAGE_KEY = 'combat.template.player_damage_anonymous'
 COMBAT_MESSAGE_TEMPLATE_SETTINGS = {kind: f'combat_message_template_{kind}' for kind in DEFAULT_COMBAT_MESSAGE_TEMPLATES}
-COMBAT_MESSAGE_TEMPLATE_FIELDS = {'encounter': frozenset(('name', 'hp', 'max_hp', 'level')), 'enemy_damage': frozenset(('name', 'damage', 'hp', 'max_hp', 'level')), 'player_damage': frozenset(('damage', 'hp', 'max_hp')), 'defeated': frozenset(('name', 'damage', 'xp', 'level')), 'experience': frozenset(('xp',))}
+COMBAT_MESSAGE_TEMPLATE_FIELDS = {'encounter': frozenset(('name', 'hp', 'max_hp', 'level')), 'enemy_damage': frozenset(('name', 'damage', 'hp', 'max_hp', 'level')), 'player_damage': frozenset(('name', 'damage', 'hp', 'max_hp', 'level')), 'defeated': frozenset(('name', 'damage', 'xp', 'level')), 'experience': frozenset(('xp',))}
 _CREATURE_TYPES = (('rat', 'ラット'), ('goblin', 'ゴブリン'), ('lizard_man', 'リザードマン'), ('wolf', 'ウルフ'), ('snow_wolf', 'スノーウルフ'), ('orc', 'オーク'), ('skeleton', 'スケルトン'), ('minotaur', 'ミノタウロス'), ('spider', 'スパイダー'), ('ghoul', 'グール'), ('hell_hound', 'ヘルハウンド'), ('ghost', 'ゴースト'), ('zombie', 'ゾンビ'), ('troll', 'トロール'), ('wraith', 'レイス'), ('homunculus', 'ホムンクルス'), ('ice_golem', 'アイスゴーレム'), ('stone_golem', 'ストーンゴーレム'), ('iron_golem', 'アイアンゴーレム'), ('fire_daemon', 'ファイアーデーモン'), ('medusa', 'メデューサ'), ('vampire', '吸血鬼'), ('lich', 'リッチ'))
 _HUMAN_ENEMY_NAMES_JA = ('魔法使い', '魔法剣士', '戦闘魔術師', '妖術師', '治療師', 'ナイトブレイド', '吟遊詩人', '強盗', 'ならず者', '軽業師', '盗賊', '暗殺者', '修道士', '弓兵', 'レンジャー', '野蛮人', '戦士', '騎士')
 
@@ -45,25 +47,52 @@ def text(key: str, **values) -> str:
 
 def default_combat_template(kind: str) -> str:
     return i18n.text_opt(f'combat.template.{kind}') or DEFAULT_COMBAT_MESSAGE_TEMPLATES[kind]
+_TEMPLATE_LANGS = ('en', 'ja', 'es', 'de', 'fr', 'it', 'ru', 'zh-Hans', 'pt-BR', 'pl', 'ko', 'zh-Hant')
+
+def default_anonymous_player_damage_template() -> str:
+    return i18n.text_opt(_ANONYMOUS_PLAYER_DAMAGE_KEY) or DEFAULT_ANONYMOUS_PLAYER_DAMAGE_TEMPLATE
 
 def is_builtin_combat_template(kind: str, template: object) -> bool:
     if not isinstance(template, str) or not template:
         return True
     if template == DEFAULT_COMBAT_MESSAGE_TEMPLATES[kind]:
         return True
-    key = f'combat.template.{kind}'
-    return any((template == i18n.lang_value_in(key, lang) for lang in ('en', 'ja', 'es', 'de', 'fr', 'it', 'ru', 'zh-Hans', 'pt-BR', 'pl', 'ko', 'zh-Hant')))
+    keys = [f'combat.template.{kind}']
+    if kind == 'player_damage':
+        if template == DEFAULT_ANONYMOUS_PLAYER_DAMAGE_TEMPLATE:
+            return True
+        keys.append(_ANONYMOUS_PLAYER_DAMAGE_KEY)
+    return any((template == i18n.lang_value_in(key, lang) for key in keys for lang in _TEMPLATE_LANGS))
+
+def _template_fields(kind: str, template: str) -> set[str]:
+    fields: set[str] = set()
+    for _literal, field_name, format_spec, conversion in Formatter().parse(template):
+        if field_name is None:
+            continue
+        if field_name not in COMBAT_MESSAGE_TEMPLATE_FIELDS[kind] or format_spec or conversion:
+            raise ValueError('unsupported combat message placeholder')
+        fields.add(field_name)
+    return fields
 
 def format_combat_message(kind: str, template: object, **values) -> str:
     default = default_combat_template(kind)
     candidate = default if is_builtin_combat_template(kind, template) else template
     try:
-        for _literal, field_name, format_spec, conversion in Formatter().parse(candidate):
-            if field_name is None:
-                continue
-            if field_name not in COMBAT_MESSAGE_TEMPLATE_FIELDS[kind] or format_spec or conversion:
-                raise ValueError('unsupported combat message placeholder')
+        _template_fields(kind, candidate)
         return candidate.format(**values)
     except (KeyError, IndexError, ValueError):
         return default.format(**values)
-__all__ = ['COMBAT_MESSAGE_TEMPLATE_FIELDS', 'COMBAT_MESSAGE_TEMPLATE_SETTINGS', 'DEFAULT_COMBAT_MESSAGE_TEMPLATES', 'enemy_name_from_item', 'english_enemy_name_from_item', 'localized_enemy_name_from_item', 'default_combat_template', 'format_combat_message', 'is_builtin_combat_template', 'text']
+
+def format_player_damage_message(template: object, *, name: str, **values) -> str:
+    if name:
+        return format_combat_message('player_damage', template, name=name, **values)
+    anonymous = default_anonymous_player_damage_template()
+    if is_builtin_combat_template('player_damage', template):
+        return anonymous.format(name='', **values)
+    try:
+        if 'name' in _template_fields('player_damage', template):
+            return anonymous.format(name='', **values)
+        return template.format(name='', **values)
+    except (KeyError, IndexError, ValueError):
+        return anonymous.format(name='', **values)
+__all__ = ['COMBAT_MESSAGE_TEMPLATE_FIELDS', 'COMBAT_MESSAGE_TEMPLATE_SETTINGS', 'DEFAULT_COMBAT_MESSAGE_TEMPLATES', 'enemy_name_from_item', 'english_enemy_name_from_item', 'localized_enemy_name_from_item', 'DEFAULT_ANONYMOUS_PLAYER_DAMAGE_TEMPLATE', 'default_anonymous_player_damage_template', 'default_combat_template', 'format_combat_message', 'format_player_damage_message', 'is_builtin_combat_template', 'text']

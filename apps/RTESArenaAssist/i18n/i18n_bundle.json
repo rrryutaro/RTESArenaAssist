@@ -5151,6 +5151,11 @@
           "id": 901028,
           "kind": "label",
           "debug_name": "settings.group_door_keys"
+        },
+        {
+          "id": 901029,
+          "kind": "label",
+          "debug_name": "combat.template.player_damage_anonymous"
         }
       ]
     },
@@ -53176,7 +53181,7 @@
         },
         {
           "id": 900882,
-          "text": "You take {damage} damage!"
+          "text": "{name} deals you {damage} damage!"
         },
         {
           "id": 900883,
@@ -53749,6 +53754,10 @@
         {
           "id": 901028,
           "text": "Held keys"
+        },
+        {
+          "id": 901029,
+          "text": "You take {damage} damage!"
         },
         {
           "id": 902000,
@@ -82825,7 +82834,7 @@
         },
         {
           "id": 900882,
-          "text": "{damage}の ダメージを うけた！"
+          "text": "{name}から {damage}の ダメージを うけた！"
         },
         {
           "id": 900883,
@@ -83398,6 +83407,10 @@
         {
           "id": 901028,
           "text": "持っている鍵"
+        },
+        {
+          "id": 901029,
+          "text": "{damage}の ダメージを うけた！"
         },
         {
           "id": 902000,
@@ -113282,7 +113295,7 @@
         },
         {
           "id": 900882,
-          "text": "¡Recibes {damage} de daño!"
+          "text": "¡{name} te inflige {damage} de daño!"
         },
         {
           "id": 900883,
@@ -113855,6 +113868,10 @@
         {
           "id": 901028,
           "text": "Llaves en posesión"
+        },
+        {
+          "id": 901029,
+          "text": "¡Recibes {damage} de daño!"
         },
         {
           "id": 902000,
@@ -142931,7 +142948,7 @@
         },
         {
           "id": 900882,
-          "text": "Du erleidest {damage} Schaden!"
+          "text": "{name} fügt dir {damage} Schaden zu!"
         },
         {
           "id": 900883,
@@ -143504,6 +143521,10 @@
         {
           "id": 901028,
           "text": "Getragene Schlüssel"
+        },
+        {
+          "id": 901029,
+          "text": "Du erleidest {damage} Schaden!"
         },
         {
           "id": 902000,
@@ -172580,7 +172601,7 @@
         },
         {
           "id": 900882,
-          "text": "Vous subissez {damage} dégâts !"
+          "text": "{name} vous inflige {damage} dégâts !"
         },
         {
           "id": 900883,
@@ -173153,6 +173174,10 @@
         {
           "id": 901028,
           "text": "Clés en votre possession"
+        },
+        {
+          "id": 901029,
+          "text": "Vous subissez {damage} dégâts !"
         },
         {
           "id": 902000,
@@ -202229,7 +202254,7 @@
         },
         {
           "id": 900882,
-          "text": "Subisci {damage} danni!"
+          "text": "{name} ti infligge {damage} danni!"
         },
         {
           "id": 900883,
@@ -202802,6 +202827,10 @@
         {
           "id": 901028,
           "text": "Chiavi possedute"
+        },
+        {
+          "id": 901029,
+          "text": "Subisci {damage} danni!"
         },
         {
           "id": 902000,
@@ -231878,7 +231907,7 @@
         },
         {
           "id": 900882,
-          "text": "Вы получаете {damage} урона!"
+          "text": "{name} наносит вам {damage} урона!"
         },
         {
           "id": 900883,
@@ -232451,6 +232480,10 @@
         {
           "id": 901028,
           "text": "Имеющиеся ключи"
+        },
+        {
+          "id": 901029,
+          "text": "Вы получаете {damage} урона!"
         },
         {
           "id": 902000,
@@ -261527,7 +261560,7 @@
         },
         {
           "id": 900882,
-          "text": "你受到了 {damage} 点伤害！"
+          "text": "{name}对你造成了 {damage} 点伤害！"
         },
         {
           "id": 900883,
@@ -262100,6 +262133,10 @@
         {
           "id": 901028,
           "text": "持有的钥匙"
+        },
+        {
+          "id": 901029,
+          "text": "你受到了 {damage} 点伤害！"
         },
         {
           "id": 902000,
@@ -291176,7 +291213,7 @@
         },
         {
           "id": 900882,
-          "text": "Você sofre {damage} de dano!"
+          "text": "{name} causa {damage} de dano em você!"
         },
         {
           "id": 900883,
@@ -291749,6 +291786,10 @@
         {
           "id": 901028,
           "text": "Chaves em posse"
+        },
+        {
+          "id": 901029,
+          "text": "Você sofre {damage} de dano!"
         },
         {
           "id": 902000,
@@ -320825,7 +320866,7 @@
         },
         {
           "id": 900882,
-          "text": "Otrzymane obrażenia: {damage}!"
+          "text": "Atakujący: {name}. Otrzymane obrażenia: {damage}!"
         },
         {
           "id": 900883,
@@ -321398,6 +321439,10 @@
         {
           "id": 901028,
           "text": "Posiadane klucze"
+        },
+        {
+          "id": 901029,
+          "text": "Otrzymane obrażenia: {damage}!"
         },
         {
           "id": 902000,
@@ -350474,7 +350519,7 @@
         },
         {
           "id": 900882,
-          "text": "{damage}의 대미지를 입었다!"
+          "text": "{name}에게서 {damage}의 대미지를 입었다!"
         },
         {
           "id": 900883,
@@ -351047,6 +351092,10 @@
         {
           "id": 901028,
           "text": "보유한 열쇠"
+        },
+        {
+          "id": 901029,
+          "text": "{damage}의 대미지를 입었다!"
         },
         {
           "id": 902000,
@@ -380123,7 +380172,7 @@
         },
         {
           "id": 900882,
-          "text": "你受到 {damage} 點傷害！"
+          "text": "{name}對你造成 {damage} 點傷害！"
         },
         {
           "id": 900883,
@@ -380696,6 +380745,10 @@
         {
           "id": 901028,
           "text": "持有的鑰匙"
+        },
+        {
+          "id": 901029,
+          "text": "你受到 {damage} 點傷害！"
         },
         {
           "id": 902000,
