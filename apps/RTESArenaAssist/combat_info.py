@@ -170,6 +170,7 @@ class CombatEvent:
     player_hp: int = 0
     player_max_hp: int = 0
     experience_gain: int = 0
+    unnamed_source: Optional[tuple[int, tuple[int, int, int, int]]] = None
 
 @dataclass(frozen=True)
 class CombatView:
@@ -348,6 +349,7 @@ class CombatTracker:
         previous_raw_alive = bool(previous and any((not enemy.dead for enemy in previous.enemies)))
         prev_by_slot = {enemy.slot: enemy for enemy in previous.enemies} if previous is not None else {}
         current_keys = {(enemy.slot, enemy.identity) for enemy in snapshot.enemies if not enemy.dead}
+        encountered_before = set(self._seen_visible)
         self._seen_visible.intersection_update(current_keys)
         if self._target_key not in current_keys:
             self._target_key = None
@@ -358,15 +360,14 @@ class CombatTracker:
         deaths: list[int] = []
         newly_live = [enemy for enemy in visible_snapshot.enemies if not enemy.dead and (enemy.slot, enemy.identity) not in self._seen_visible]
         self._seen_visible.update(visible_keys)
-        if newly_live:
-            enemy = newly_live[0]
+        for enemy in newly_live:
             self._serial += 1
             events.append(CombatEvent(serial=self._serial, kind='enemy_encountered', amount=0, enemy=enemy))
         for enemy in snapshot.enemies:
             old = prev_by_slot.get(enemy.slot)
             if old is None or old.identity != enemy.identity:
                 continue
-            recognized = enemy.slot in (visible_slots if visible_slots is not None else range(ENEMY_COUNT)) or (enemy.slot, enemy.identity) in previously_visible_keys
+            recognized = enemy.slot in (visible_slots if visible_slots is not None else range(ENEMY_COUNT)) or (enemy.slot, enemy.identity) in previously_visible_keys or (enemy.slot, enemy.identity) in encountered_before
             if enemy.hp < old.hp and recognized:
                 self._serial += 1
                 amount = old.hp - enemy.hp
@@ -387,10 +388,14 @@ class CombatTracker:
                         source_enemy = next((enemy for enemy in snapshot.enemies if enemy.slot == observation.source.slot and enemy.identity == observation.source.identity and (not enemy.dead)), None)
                         if source_enemy is None and previous is not None:
                             source_enemy = next((enemy for enemy in previous.enemies if enemy.slot == observation.source.slot and enemy.identity == observation.source.identity and (not enemy.dead)), None)
+                    unnamed_source = None
+                    if source_enemy is not None and (source_enemy.slot, source_enemy.identity) not in self._seen_visible and ((source_enemy.slot, source_enemy.identity) not in encountered_before):
+                        unnamed_source = (source_enemy.slot, source_enemy.identity)
+                        source_enemy = None
                     if source_enemy is not None and (source_enemy.slot, source_enemy.identity) in self._seen_visible:
                         self._target_key = (source_enemy.slot, source_enemy.identity)
                     self._serial += 1
-                    events.append(CombatEvent(serial=self._serial, kind='player_damage', amount=observation.amount, enemy=source_enemy, player_hp=observation.hp, player_max_hp=observation.max_hp))
+                    events.append(CombatEvent(serial=self._serial, kind='player_damage', amount=observation.amount, enemy=source_enemy, player_hp=observation.hp, player_max_hp=observation.max_hp, unnamed_source=unnamed_source))
         elif previous is not None and snapshot.player_hp < previous.player_hp:
             self._serial += 1
             events.append(CombatEvent(serial=self._serial, kind='player_damage', amount=previous.player_hp - snapshot.player_hp, player_hp=snapshot.player_hp, player_max_hp=snapshot.player_max_hp))
@@ -414,12 +419,17 @@ class CombatTracker:
                     continue
                 attack_diagnostics.extend(self._attack_diagnostic('sprite_bit10_fall', f'slot={enemy.slot} flags=0x{old.sprite_flags:04X}->0x{enemy.sprite_flags:04X} frame={old.sprite_frame}->{enemy.sprite_frame} enemy_hp={old.hp}->{enemy.hp} player_hp={previous.player_hp}->{snapshot.player_hp} pair={pair} visible={enemy.slot in visible_slots_now}'))
         xp_gain = max(0, snapshot.player_experience - previous.player_experience) if previous is not None else 0
-        if deaths and xp_gain:
+        if len(deaths) == 1 and xp_gain:
             index = deaths[0]
             events[index] = replace(events[index], experience_gain=xp_gain)
         elif xp_gain:
             self._serial += 1
             events.append(CombatEvent(serial=self._serial, kind='experience', amount=xp_gain, experience_gain=xp_gain))
+        if deaths:
+            rank = {'enemy_encountered': 0, 'player_damage': 1}
+            serials = sorted((event.serial for event in events))
+            ordered = sorted(events, key=lambda event: rank.get(event.kind, 2))
+            events = [replace(event, serial=serial) for event, serial in zip(ordered, serials)]
         if events:
             new_encounter = any((event.kind == 'enemy_encountered' for event in events))
             if new_encounter and (not previous_known_alive) or (self._active_left == 0 and self._result_left == 0):

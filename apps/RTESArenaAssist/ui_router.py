@@ -21,6 +21,7 @@ class UiRouter:
         self._pending_display_order = 0
         self._flush_serial = 0
         self._last_flush_winner_owner = ''
+        self._delivered_combat_speech_event_id = None
         self._translation_observer = None
         self._obs_last_key = None
         self._unit_end_observer = None
@@ -133,6 +134,8 @@ class UiRouter:
         self._apply_flush_panel_mode(intent)
         self._flush_serial += 1
         self._last_flush_winner_owner = intent.panel_owner or '' if intent is not None else ''
+        if intent is not None and intent.kind == 'combat_info' and intent.speech_cues:
+            self._delivered_combat_speech_event_id = intent.speech_event_id
         self._log_flush_winner(intent, frame)
         self._log_facility_display_invariant(frame)
 
@@ -470,6 +473,9 @@ class UiRouter:
 
     def last_flush_winner_owner(self) -> str:
         return self._last_flush_winner_owner
+
+    def delivered_combat_speech_event_id(self):
+        return self._delivered_combat_speech_event_id
 
     def applied_owner(self) -> str:
         frame = self._poll_frame

@@ -201,7 +201,7 @@ def _slot_label(item: dict, classification: tuple[str, int] | None=None) -> str:
     return ''
 
 def _is_potion(item: dict) -> bool:
-    return item['hands'] == 0 and item['attr'] == 255 and (item['x'] == 0) and (0 <= item['slot_id'] < POTION_COUNT)
+    return item['hands'] == 0 and item['attr'] == 255 and (item['x'] == 0) and (0 <= item['slot_id'] < POTION_COUNT) and (not _is_charged_caster(item))
 
 def _potion_count(item: dict) -> int:
     return item['weight'] + 1
@@ -221,9 +221,13 @@ def _is_charged_caster(item: dict) -> bool:
         return True
     try:
         max_hp = int(item.get('max_hp') or 0)
+        health = int(item.get('health') or 0)
     except (TypeError, ValueError):
         return False
-    return hands in (1, 2) and max_hp <= 1 and (not item.get('param1')) and (not item.get('param2'))
+    no_power = not item.get('param1') and (not item.get('param2'))
+    if hands in (1, 2):
+        return max_hp <= 1 and no_power
+    return hands == 0 and max_hp == 1 and (health > 1) and (item.get('attr') == 255) and no_power
 
 def _classify_item(item: dict) -> tuple[str, int]:
     if _is_potion(item):

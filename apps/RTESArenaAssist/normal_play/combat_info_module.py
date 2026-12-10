@@ -42,11 +42,11 @@ def _enemy_names(enemy) -> tuple[str, str]:
 def _enemy_key(enemy) -> tuple[int, tuple[int, int, int, int]]:
     return (enemy.slot, enemy.identity)
 
-def _enemy_name_resolver(view: CombatView, *, identifiers_enabled: bool, identifier_style: str):
+def _enemy_name_resolver(view: CombatView, *, identifiers_enabled: bool, identifier_style: str, marks: dict | None=None):
     enemies = []
     seen = set()
-    sources = list(view.known_enemies)
-    sources.extend((event.enemy for event in view.history if event.enemy is not None))
+    sources = [event.enemy for event in view.history if event.enemy is not None]
+    sources.extend(view.known_enemies)
     sources.extend(view.defeated)
     for enemy in sources:
         key = _enemy_key(enemy)
@@ -57,14 +57,30 @@ def _enemy_name_resolver(view: CombatView, *, identifiers_enabled: bool, identif
     groups: dict[str, list] = {}
     for enemy in enemies:
         groups.setdefault(base_names[_enemy_key(enemy)][1], []).append(enemy)
+    if marks is not None:
+        present = set(base_names)
+        for key in [key for key in marks if key not in present]:
+            del marks[key]
+        for enemy in enemies:
+            key = _enemy_key(enemy)
+            if key in marks:
+                continue
+            name = base_names[key][1]
+            used = [index for other, index in marks.items() if base_names[other][1] == name]
+            marks[key] = max(used) + 1 if used else 0
     resolved = dict(base_names)
     if identifiers_enabled:
         numeric = identifier_style == 'number'
         for same_names in groups.values():
             if len(same_names) < 2:
                 continue
-            same_names.sort(key=lambda enemy: (enemy.slot, enemy.identity))
-            for index, enemy in enumerate(same_names):
+            if marks is not None:
+                same_names.sort(key=lambda enemy: marks[_enemy_key(enemy)])
+                ordered = [(marks[_enemy_key(enemy)], enemy) for enemy in same_names]
+            else:
+                same_names.sort(key=lambda enemy: (enemy.slot, enemy.identity))
+                ordered = list(enumerate(same_names))
+            for index, enemy in ordered:
                 marker = str(index + 1) if numeric else chr(ord('A') + index)
                 en, ja = base_names[_enemy_key(enemy)]
                 resolved[_enemy_key(enemy)] = (f'{en} {marker}', f'{ja}{marker}')
@@ -146,7 +162,6 @@ def _sentence_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_n
             return '\n'.join((defeated, _message('experience', xp=event.experience_gain)))
         return defeated
     return _message('experience', xp=event.experience_gain)
-_UNATTRIBUTED_PLAYER_DAMAGE_GROUP = 'combat:player'
 
 def _compact_events(events) -> list[CombatEvent]:
     source = list(events)
@@ -158,23 +173,21 @@ def _compact_events(events) -> list[CombatEvent]:
             compact.append(event)
     return compact
 
-def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defeated_damage: bool=False, battle_over: bool=False) -> tuple[SpeechCue, ...]:
+def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defeated_damage: bool=False) -> tuple[SpeechCue, ...]:
     cues: list[SpeechCue] = []
-    player_damage_canceled = False
     kind_to_category = {'enemy_encountered': 'encounter', 'enemy_damage': 'enemy_damage', 'player_damage': 'player_damage', 'experience': 'experience'}
     compact_events = _compact_events(events)
+    poll_experience = any((event.experience_gain for event in compact_events))
     defeated_keys: set[tuple[int, tuple[int, int, int, int]]] = set()
     for event in compact_events:
         if event.enemy is not None:
             group = f'combat:{event.enemy.slot}:{event.enemy.identity}'
-        elif event.kind == 'player_damage':
-            group = _UNATTRIBUTED_PLAYER_DAMAGE_GROUP
+        elif event.unnamed_source is not None:
+            group = f'combat:{event.unnamed_source[0]}:{event.unnamed_source[1]}'
         else:
             group = None
         if event.kind != 'enemy_defeated':
             if event.kind in ('enemy_damage', 'player_damage') and event.enemy is not None and ((event.enemy.slot, event.enemy.identity) in defeated_keys):
-                continue
-            if event.kind == 'player_damage' and event.enemy is None and player_damage_canceled:
                 continue
             category = kind_to_category.get(event.kind)
             if category and categories.get(category, True):
@@ -183,14 +196,11 @@ def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defea
         if event.enemy is None:
             continue
         name = enemy_names(event.enemy)[1]
-        has_result_speech = categories.get('defeated', True) or (event.experience_gain and categories.get('experience', True))
+        has_result_speech = categories.get('defeated', True) or (poll_experience and categories.get('experience', True))
         skip_this_defeat = bool(skip_defeated_damage and has_result_speech)
         if skip_this_defeat:
             defeated_keys.add((event.enemy.slot, event.enemy.identity))
             cues.append(SpeechCue('', cancel_group=group))
-            if battle_over:
-                player_damage_canceled = True
-                cues.append(SpeechCue('', cancel_group=_UNATTRIBUTED_PLAYER_DAMAGE_GROUP))
         if event.amount and categories.get('enemy_damage', True) and (not skip_this_defeat):
             cues.append(SpeechCue(_message('enemy_damage', name=name, damage=event.amount, hp=0, max_hp=event.enemy.max_hp, level=event.enemy.level), group=group))
         if categories.get('defeated', True):
@@ -239,6 +249,11 @@ class CombatInfoController:
         self._diagnostic_key = None
         self._health_observation_serial = 0
         self._last_event_at: float | None = None
+        self._identifier_marks: dict = {}
+        self._carried_cues: tuple[SpeechCue, ...] = ()
+        self._carried_event_id: int | None = None
+        self._inflight_cues: tuple[SpeechCue, ...] = ()
+        self._inflight_event_id: int | None = None
 
     def arena_header_visible(self) -> bool:
         return self._overlay.header_visible()
@@ -303,11 +318,33 @@ class CombatInfoController:
         self._overlay.reset()
         self._diagnostic_key = None
         self._last_event_at = None
+        self._identifier_marks.clear()
+        self._carried_cues = ()
+        self._carried_event_id = None
+        self._inflight_cues = ()
+        self._inflight_event_id = None
         observer = self._health_observer()
         self._health_observation_serial = observer.latest_serial if observer is not None else 0
 
+    def _settle_inflight_speech(self) -> None:
+        if not self._inflight_cues:
+            return
+        cues, event_id = (self._inflight_cues, self._inflight_event_id)
+        self._inflight_cues = ()
+        self._inflight_event_id = None
+        router = getattr(self._w, '_ui_router', None)
+        try:
+            delivered = router.delivered_combat_speech_event_id()
+        except Exception:
+            delivered = None
+        if delivered != event_id:
+            self._carried_cues = cues + self._carried_cues
+            if self._carried_event_id is None:
+                self._carried_event_id = event_id
+
     def poll(self, *, gameplay: bool, map_result: MapPollResult | None=None) -> None:
         w = self._w
+        self._settle_inflight_speech()
         obs_mode = bool(settings.get('overlay_obs', False))
         self._overlay.set_obs_mode(obs_mode)
         dosbox_enabled = bool(settings.get('combat_dosbox_enabled', False))
@@ -381,7 +418,7 @@ class CombatInfoController:
         if view is not None:
             for detail in view.attack_diagnostics:
                 _recog(_log, 'combat_info attack_probe %s', detail)
-        enemy_names = _enemy_name_resolver(view, identifiers_enabled=identifiers_enabled, identifier_style=identifier_style) if view is not None else _enemy_names
+        enemy_names = _enemy_name_resolver(view, identifiers_enabled=identifiers_enabled, identifier_style=identifier_style, marks=self._identifier_marks) if view is not None else _enemy_names
         if view is not None and view.events:
             self._last_event_at = time.monotonic()
             _recog(_log, 'combat_info events %s', ', '.join((f"{event.kind}:{event.amount}:slot={(event.enemy.slot if event.enemy is not None else '-')}" for event in view.events)))
@@ -417,7 +454,17 @@ class CombatInfoController:
         show_tab = bool(tab_mode != 'none' and show_lifetime)
         show_panel = bool(panel_enabled and show_lifetime and view and view.history and (speech_pending or (self._last_event_at is not None and time.monotonic() - self._last_event_at < _PANEL_IDLE_SECONDS)))
         latest = view.latest_event if view is not None else None
-        speech_cues = _speech_cues(view.events, enemy_names=enemy_names, categories=tts_categories, skip_defeated_damage=skip_defeated_damage, battle_over=bool(view is not None and (not alive))) if latest is not None and tts_enabled else ()
+        speech_cues = _speech_cues(view.events, enemy_names=enemy_names, categories=tts_categories, skip_defeated_damage=skip_defeated_damage) if latest is not None and tts_enabled else ()
+        speech_event_id = latest.serial if speech_cues else None
+        if not tts_enabled:
+            self._carried_cues = ()
+            self._carried_event_id = None
+        elif self._carried_cues and view is not None:
+            speech_cues = self._carried_cues + speech_cues
+            if speech_event_id is None:
+                speech_event_id = self._carried_event_id
+            self._carried_cues = ()
+            self._carried_event_id = None
         speech_text = '\n'.join((cue.text for cue in speech_cues if cue.text))
         speak = bool(speech_cues)
         if not show_tab and (not show_panel) and (not speak):
@@ -435,7 +482,10 @@ class CombatInfoController:
         show_result = bool(view and (not alive))
         text_history = _detail_text(view, count=panel_history_count, enemy_names=enemy_names)
         data = {'target_name': target_name, 'target_hp': target_hp, 'target_max_hp': target_max, 'player_hp': view.snapshot.player_hp, 'player_max_hp': view.snapshot.player_max_hp, 'display_format': tab_format, 'enemies': self._meter_rows(view, enemy_names=enemy_names), 'detail_full': text_history if tab_format == 'text' else _summary_text(view, enemy_names=enemy_names), 'detail_compact': text_history if tab_format == 'text' else _summary_text(view, enemy_names=enemy_names) if show_result else '', 'result': show_result, 'panel_enabled': show_panel}
-        router.propose_display(DisplayIntent.combat_info(data, mode=mode, panel_en=panel_en, panel_ja=panel_ja, speech_role='situation' if speak else None, speech_text=speech_text if speak else None, speech_event_id=latest.serial if speak else None, speech_cues=speech_cues))
+        router.propose_display(DisplayIntent.combat_info(data, mode=mode, panel_en=panel_en, panel_ja=panel_ja, speech_role='situation' if speak else None, speech_text=speech_text if speak else None, speech_event_id=speech_event_id if speak else None, speech_cues=speech_cues))
+        if speak:
+            self._inflight_cues = speech_cues
+            self._inflight_event_id = speech_event_id
 
 def poll_combat_info(window, *, gameplay: bool, map_result: MapPollResult | None=None) -> None:
     controller = getattr(window, '_combat_info_controller', None)
