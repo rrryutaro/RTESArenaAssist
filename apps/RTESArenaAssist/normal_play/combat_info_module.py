@@ -5,7 +5,7 @@ import assist_settings as settings
 import i18n_helper as i18n
 from assist_log import recog as _recog
 from combat_info import CombatEvent, CombatTracker, CombatView, read_combat_snapshot_detailed
-from combat_visibility import visible_enemy_slots
+from combat_visibility import enemy_slots_in_view_fan, visible_enemy_slots
 from combat_text_ja import COMBAT_MESSAGE_TEMPLATE_SETTINGS, english_enemy_name_from_item, localized_enemy_name_from_item, format_combat_message, format_player_damage_message, text as combat_ja
 from combat_widgets import CombatOverlay
 from display_intent import DisplayIntent, SpeechCue
@@ -13,6 +13,7 @@ from normal_play.map.base import MapPollResult
 from player_class_reader import class_en_of, class_index_of
 _log = logging.getLogger(__name__)
 _PANEL_IDLE_SECONDS = 5.0
+_FINAL_BOSS_RACE_ID = 73 - 31
 
 def _enemy_names(enemy) -> tuple[str, str]:
     if enemy.name:
@@ -26,11 +27,11 @@ def _enemy_names(enemy) -> tuple[str, str]:
                 return (f'Enemy {enemy.slot + 1}', localized)
     else:
         creature_id = int(enemy.race_id)
-        item_index = 73 if creature_id == 24 else 31 + creature_id if 1 <= creature_id <= 23 else None
+        item_index = 31 + creature_id if 1 <= creature_id <= 23 or creature_id == _FINAL_BOSS_RACE_ID else None
         creature_index = creature_id - 1
         source_id = f'aexe:entities:creature_names:{creature_index}'
         if item_index is not None:
-            en = 'Jagar Tharn' if creature_id == 24 else i18n.original_by_source_id(source_id, category='monsters') or english_enemy_name_from_item(item_index)
+            en = 'Jagar Tharn' if creature_id == _FINAL_BOSS_RACE_ID else i18n.original_by_source_id(source_id, category='monsters') or english_enemy_name_from_item(item_index)
             localized = localized_enemy_name_from_item(item_index)
             if en:
                 return (en, localized or en)
@@ -95,9 +96,25 @@ def _message(kind: str, **values) -> str:
 
 def _player_damage_message(event: CombatEvent, name: str) -> str:
     template = settings.get(COMBAT_MESSAGE_TEMPLATE_SETTINGS['player_damage'], '')
+    if not name and event.unnamed_source is not None:
+        name = combat_ja('combat.unknown_attacker')
     return format_player_damage_message(template, name=name, damage=event.amount, hp=event.player_hp, max_hp=event.player_max_hp, level=event.enemy.level if event.enemy is not None else 0)
 
+def _unseen_defeat_parts(event: CombatEvent) -> list[str]:
+    parts = [_message('defeated', name=combat_ja('combat.unknown_attacker'), damage=0, xp=event.experience_gain, level=0)]
+    if event.experience_gain:
+        parts.append(_message('experience', xp=event.experience_gain))
+    return parts
+
+def _unseen_defeat_text(event: CombatEvent, *, translated: bool) -> str:
+    if translated:
+        return '  '.join(_unseen_defeat_parts(event))
+    xp = f'  +{event.experience_gain} XP' if event.experience_gain else ''
+    return f'Someone  defeated{xp}'
+
 def _short_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_names) -> str:
+    if event.kind == 'enemy_defeated' and event.enemy is None:
+        return _unseen_defeat_text(event, translated=translated)
     if event.enemy is not None:
         en, ja = enemy_names(event.enemy)
         name = ja if translated else en
@@ -134,6 +151,11 @@ def _short_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_name
     return ''
 
 def _sentence_text(event: CombatEvent, *, translated: bool, enemy_names=_enemy_names) -> str:
+    if event.kind == 'enemy_defeated' and event.enemy is None:
+        if not translated:
+            xp = f' You gained {event.experience_gain} experience.' if event.experience_gain else ''
+            return f'You defeated someone.{xp}'
+        return '\n'.join(_unseen_defeat_parts(event))
     if event.enemy is not None:
         en, ja = enemy_names(event.enemy)
         name = ja if translated else en
@@ -173,12 +195,16 @@ def _compact_events(events) -> list[CombatEvent]:
             compact.append(event)
     return compact
 
-def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defeated_damage: bool=False) -> tuple[SpeechCue, ...]:
+def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defeated_damage: bool=False, unseen_defeats=()) -> tuple[SpeechCue, ...]:
     cues: list[SpeechCue] = []
     kind_to_category = {'enemy_encountered': 'encounter', 'enemy_damage': 'enemy_damage', 'player_damage': 'player_damage', 'experience': 'experience'}
     compact_events = _compact_events(events)
     poll_experience = any((event.experience_gain for event in compact_events))
     defeated_keys: set[tuple[int, tuple[int, int, int, int]]] = set()
+    if skip_defeated_damage and poll_experience and (categories.get('defeated', True) or categories.get('experience', True)):
+        for slot, identity in unseen_defeats:
+            defeated_keys.add((slot, identity))
+            cues.append(SpeechCue('', cancel_group=f'combat:{slot}:{identity}'))
     for event in compact_events:
         if event.enemy is not None:
             group = f'combat:{event.enemy.slot}:{event.enemy.identity}'
@@ -187,13 +213,18 @@ def _speech_cues(events, *, enemy_names, categories: dict[str, bool], skip_defea
         else:
             group = None
         if event.kind != 'enemy_defeated':
-            if event.kind in ('enemy_damage', 'player_damage') and event.enemy is not None and ((event.enemy.slot, event.enemy.identity) in defeated_keys):
+            source_key = (event.enemy.slot, event.enemy.identity) if event.enemy is not None else event.unnamed_source
+            if event.kind in ('enemy_damage', 'player_damage') and source_key is not None and (source_key in defeated_keys):
                 continue
             category = kind_to_category.get(event.kind)
             if category and categories.get(category, True):
                 cues.append(SpeechCue(_short_text(event, translated=True, enemy_names=enemy_names), group=group))
             continue
         if event.enemy is None:
+            if categories.get('defeated', True):
+                cues.append(SpeechCue(_message('defeated', name=combat_ja('combat.unknown_attacker'), damage=0, xp=event.experience_gain, level=0)))
+            if event.experience_gain and categories.get('experience', True):
+                cues.append(SpeechCue(_message('experience', xp=event.experience_gain)))
             continue
         name = enemy_names(event.enemy)[1]
         has_result_speech = categories.get('defeated', True) or (poll_experience and categories.get('experience', True))
@@ -247,6 +278,7 @@ class CombatInfoController:
         self._tracker = CombatTracker()
         self._overlay = CombatOverlay(window)
         self._diagnostic_key = None
+        self._sight_note = ''
         self._health_observation_serial = 0
         self._last_event_at: float | None = None
         self._identifier_marks: dict = {}
@@ -317,6 +349,7 @@ class CombatInfoController:
         self._tracker.reset()
         self._overlay.reset()
         self._diagnostic_key = None
+        self._sight_note = ''
         self._last_event_at = None
         self._identifier_marks.clear()
         self._carried_cues = ()
@@ -392,20 +425,22 @@ class CombatInfoController:
             read_status = 'inactive'
             read_detail = f"gameplay={gameplay} loading={bool(getattr(w, '_loading_state_active', False))}"
         visible_slots = None
+        fan_slots = None
         visibility_source = 'inactive'
         if snapshot is not None:
             visible_slots = frozenset()
             visibility_source = 'unavailable'
+            fan_slots = enemy_slots_in_view_fan(snapshot)
             try:
                 observed = visible_enemy_slots(snapshot, map_result)
                 if observed is not None:
-                    visible_slots = observed
                     visibility_source = f'map:{map_result.axis}'
+                    visible_slots = observed
                 else:
                     visibility_source = f'unmatched:{map_result.axis}' if map_result is not None else 'unavailable'
             except Exception as exc:
                 visibility_source = f'error:{type(exc).__name__}'
-            read_detail += f' visibility={visibility_source} visible_slots={sorted(visible_slots)}'
+            read_detail += f' visibility={visibility_source} visible_slots={sorted(visible_slots)} fan_slots={sorted(fan_slots or ())}'
             if map_result is not None and snapshot.enemies:
                 canvas = map_result.canvas
                 read_detail += f" map_parent={map_result.parent_area} map_key={getattr(canvas, 'map_key', None)!r} map_source={map_result.source_player} map_player=({getattr(canvas, 'player_x', None)},{getattr(canvas, 'player_y', None)}) map_projection={map_result.projection}"
@@ -414,10 +449,16 @@ class CombatInfoController:
         if diagnostic_key != self._diagnostic_key:
             self._diagnostic_key = diagnostic_key
             _recog(_log, 'combat_info read status=%s enabled=%s settings=DOSBox:%s tab:%s/%s panel:%s/%d TTS:%s ID:%s/%s detail=%s', read_status, enabled, dosbox_enabled, tab_mode, tab_format, panel_enabled, panel_history_count, tts_enabled, identifiers_enabled, identifier_style, read_detail)
-        view = self._tracker.update(snapshot, enabled=enabled, player_damage_observations=damage_observations, visible_slots=visible_slots)
+        view = self._tracker.update(snapshot, enabled=enabled, player_damage_observations=damage_observations, visible_slots=visible_slots, fan_slots=fan_slots)
+        for observation in damage_observations or ():
+            _recog(_log, 'combat_info damage_source amount=%d hp=%d/%d %s', observation.amount, observation.hp, observation.max_hp, observation.note)
         if view is not None:
             for detail in view.attack_diagnostics:
                 _recog(_log, 'combat_info attack_probe %s', detail)
+            if view.sight_note != self._sight_note:
+                self._sight_note = view.sight_note
+                if view.sight_note:
+                    _recog(_log, 'combat_info sight %s', view.sight_note)
         enemy_names = _enemy_name_resolver(view, identifiers_enabled=identifiers_enabled, identifier_style=identifier_style, marks=self._identifier_marks) if view is not None else _enemy_names
         if view is not None and view.events:
             self._last_event_at = time.monotonic()
@@ -454,7 +495,7 @@ class CombatInfoController:
         show_tab = bool(tab_mode != 'none' and show_lifetime)
         show_panel = bool(panel_enabled and show_lifetime and view and view.history and (speech_pending or (self._last_event_at is not None and time.monotonic() - self._last_event_at < _PANEL_IDLE_SECONDS)))
         latest = view.latest_event if view is not None else None
-        speech_cues = _speech_cues(view.events, enemy_names=enemy_names, categories=tts_categories, skip_defeated_damage=skip_defeated_damage) if latest is not None and tts_enabled else ()
+        speech_cues = _speech_cues(view.events, enemy_names=enemy_names, categories=tts_categories, skip_defeated_damage=skip_defeated_damage, unseen_defeats=view.unseen_defeats) if latest is not None and tts_enabled else ()
         speech_event_id = latest.serial if speech_cues else None
         if not tts_enabled:
             self._carried_cues = ()

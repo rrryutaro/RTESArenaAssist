@@ -11,6 +11,7 @@ _ARENA_NATIVE_HEIGHT = 200
 _ARENA_EXPLORATION_HEIGHT = 147
 _ARENA_DAMAGE_MARGIN = 2
 _ARENA_DAMAGE_SECONDS = 5.0
+_NO_HEIGHT_LIMIT = 16777215
 
 def _hp_text(current: int, maximum: int) -> str:
     return f'{max(0, current)} / {maximum}'
@@ -137,7 +138,10 @@ class CombatPanel(QWidget):
         self._detail.setVisible(bool(detail))
         self._message.setText(message)
         self._message.setVisible(bool(message))
-        if self._compact:
+        if self._compact and result and meters and (not message):
+            self._detail.setMaximumHeight(_NO_HEIGHT_LIMIT)
+            self.setMaximumHeight(_NO_HEIGHT_LIMIT)
+        elif self._compact:
             self._detail.setMaximumHeight(104 if result else 70)
             if message:
                 self._message.setMaximumHeight(108)

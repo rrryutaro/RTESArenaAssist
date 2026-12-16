@@ -5,6 +5,16 @@ from services.arena_reveal_stencil import cell_visible_in_cone
 _ARENA_UNITS_PER_TILE = 128
 
 def visible_enemy_slots(snapshot, map_result: MapPollResult | None) -> frozenset[int] | None:
+    return _enemy_slots_in_cone(snapshot, map_result, ignore_walls=False)
+
+def enemy_slots_in_view_fan(snapshot) -> frozenset[int]:
+    if snapshot is None:
+        return frozenset()
+    facing_x, facing_y = facing_delta(snapshot.player_angle_deg)
+    px, py = (snapshot.player_x, snapshot.player_z)
+    return frozenset((enemy.slot for enemy in snapshot.enemies if cell_visible_in_cone(None, px, py, facing_x, facing_y, enemy.x // _ARENA_UNITS_PER_TILE, enemy.y // _ARENA_UNITS_PER_TILE, ignore_walls=True, target_point=(enemy.x / _ARENA_UNITS_PER_TILE, enemy.y / _ARENA_UNITS_PER_TILE))))
+
+def _enemy_slots_in_cone(snapshot, map_result: MapPollResult | None, *, ignore_walls: bool) -> frozenset[int] | None:
     if map_result is None or map_result.axis is None or (not map_result.parent_area) or (map_result.source_player is None) or (map_result.projection is None):
         return None
     canvas_data = map_result.canvas
@@ -35,5 +45,5 @@ def visible_enemy_slots(snapshot, map_result: MapPollResult | None) -> frozenset
         exact = (ex + (enemy.x - cx * _ARENA_UNITS_PER_TILE) / _ARENA_UNITS_PER_TILE, ey + (enemy.y - cy * _ARENA_UNITS_PER_TILE) / _ARENA_UNITS_PER_TILE)
         positions.append((enemy.slot, ex, ey, exact))
     facing_x, facing_y = facing_delta(snapshot.player_angle_deg)
-    return frozenset((slot for slot, ex, ey, exact in positions if cell_visible_in_cone(map1, px, py, facing_x, facing_y, ex, ey, target_point=exact)))
-__all__ = ['visible_enemy_slots']
+    return frozenset((slot for slot, ex, ey, exact in positions if cell_visible_in_cone(map1, px, py, facing_x, facing_y, ex, ey, target_point=exact, ignore_walls=ignore_walls)))
+__all__ = ['enemy_slots_in_view_fan', 'visible_enemy_slots']

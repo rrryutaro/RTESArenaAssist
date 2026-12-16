@@ -978,6 +978,7 @@
   "combat.template.enemy_damage": "{name} получает {damage} урона!",
   "combat.template.player_damage": "{name} наносит вам {damage} урона!",
   "combat.template.player_damage_anonymous": "Вы получаете {damage} урона!",
+  "combat.unknown_attacker": "Кто-то",
   "combat.template.defeated": "{name} побеждён!",
   "combat.template.experience": "Вы получаете {xp} очков опыта!",
   "log.section.normal": "Обычный журнал",

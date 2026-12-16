@@ -978,6 +978,7 @@
   "combat.template.enemy_damage": "{name} takes {damage} damage!",
   "combat.template.player_damage": "{name} deals you {damage} damage!",
   "combat.template.player_damage_anonymous": "You take {damage} damage!",
+  "combat.unknown_attacker": "Someone",
   "combat.template.defeated": "{name} is defeated!",
   "combat.template.experience": "You gain {xp} experience points!",
   "log.section.normal": "Normal log",

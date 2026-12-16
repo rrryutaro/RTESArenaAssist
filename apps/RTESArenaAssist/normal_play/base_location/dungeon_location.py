@@ -213,6 +213,7 @@ class DungeonMapSession(MapSessionBase):
             return
         if match_ratio(live, mif.map1) < self._LIVE_GRID_MIN_MATCH:
             return
+        self._log_live_cell_changes(mif, self._last_live_raw, live)
         self._last_live_raw = live
         self._last_live_hash = read_current_level_hash(ctx.analyzer, ctx.anchor)
         before = self._live_map1
@@ -225,6 +226,16 @@ class DungeonMapSession(MapSessionBase):
         other = sum((1 for i in range(len(map1)) if map1[i] != before[i] and i not in flats and (i not in self._live_flats)))
         self._apply_live_map1(ctx, mif, map1)
         _log.log(_RECOG_LEVEL, 'live level grid objects changed: mif=%s level=%d added=%d removed=%d other=%d item_points=%d', self._mif_name, mif.level_index, added, removed, other, len(all_item_point_cells(self._item_point_cells)))
+    _LIVE_CELL_LOG_LIMIT = 12
+
+    def _log_live_cell_changes(self, mif, before, live) -> None:
+        if before is None or len(before) != len(live):
+            return
+        width = mif.width
+        cells = [f'({i % width},{i // width})0x{int(mif.map1[i]):04X}:0x{int(old):04X}>0x{int(new):04X}' for i, (old, new) in enumerate(zip(before, live)) if old != new and old & 61440 != 32768 and (new & 61440 != 32768)]
+        if not cells:
+            return
+        _log.log(_RECOG_LEVEL, 'live level grid cells changed: mif=%s level=%d count=%d cells=[%s]', self._mif_name, mif.level_index, len(cells), ' '.join(cells[:self._LIVE_CELL_LOG_LIMIT]))
 
     def _mark_artifact_quest_chest(self, ctx: MapContext, mif) -> None:
         if self._level_down_cells:

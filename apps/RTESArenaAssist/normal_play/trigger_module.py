@@ -336,6 +336,13 @@ def poll_red_text(w, *, b30: dict, message_taken: bool=False) -> None:
     if not b30['in_gameplay']:
         _block_reasons.append('not-in-gameplay')
     _dialog_reopened = bool(b30.get('dialog_active') and (not b30.get('dialog_active_prev')) and _red_text_is_framed(b30))
+    if b30.get('dialog_active_prev') and (not b30.get('dialog_active')):
+        w._red_text_awaiting_frame = ''
+    if _dialog_reopened and (not b30['red_changed']) and b30['red_str'] and (getattr(w, '_red_text_awaiting_frame', '') == b30['red_str']):
+        w._red_text_awaiting_frame = ''
+        w._red_text_framed = True
+        _recog(_log, 'red text framed (same occurrence): %r', b30['red_str'])
+        return
     if b30['red_changed'] and b30['red_str'] and is_corpse_look_text(b30['red_str']):
         _recog(_log, 'red text withheld (corpse-click): %r', b30['red_str'])
     elif not _block_reasons and (b30['red_changed'] or _death_red_new or _dialog_reopened) and b30['red_str']:
@@ -350,11 +357,13 @@ def poll_red_text(w, *, b30: dict, message_taken: bool=False) -> None:
                     _b30_red_jpn = _ndl.format_japanese(_ja_tmpl, _ph)
             except Exception as exc:
                 _log.debug('npc_dialog fallback failed: %s', exc)
-        _red_owner = 'red_text_dialog' if _red_text_is_framed(b30) else 'red_text'
+        _red_framed = _red_text_is_framed(b30)
+        _red_owner = 'red_text_dialog' if _red_framed else 'red_text'
         if not w._ui_router.update_translation(_red_owner, b30['red_str'], _b30_red_jpn or '', speech_role='situation', allowed_current_owners=TRANSIENT_MESSAGE_OWNERS, reason=_red_owner):
             _recog(_log, 'red text skipped (panel-owner): %r', b30['red_str'])
         else:
-            _open_red_text_display(w, _red_owner, b30['red_str'])
+            _open_red_text_display(w, _red_owner, b30['red_str'], framed=_red_framed)
+            w._red_text_awaiting_frame = '' if _red_framed else b30['red_str']
             _recog(_log, 'red text accepted: %r → %r', b30['red_str'], _b30_red_jpn)
             if _death_red_allowed:
                 w._death_red_text_prev = b30['red_str']
@@ -362,14 +371,17 @@ def poll_red_text(w, *, b30: dict, message_taken: bool=False) -> None:
         _recog(_log, 'red text skipped (%s): %r', ','.join(_block_reasons) or 'no-trigger', b30['red_str'])
 _RED_ABSENT_POLLS_TO_END = 10
 
-def _open_red_text_display(w, red_owner: str, text: str='') -> None:
+def _open_red_text_display(w, red_owner: str, text: str='', *, framed: bool=False) -> None:
     w._red_text_open = red_owner
+    w._red_text_framed = framed
     w._red_text_close_seen = False
     w._red_text_band_seen = False
     w._red_text_polls_open = 0
 
 def _close_red_text_display(w) -> None:
     w._red_text_open = ''
+    w._red_text_framed = False
+    w._red_text_awaiting_frame = ''
     w._red_text_close_seen = False
     w._red_text_band_seen = False
     w._red_text_polls_open = 0
@@ -382,6 +394,8 @@ def red_text_display_open(w) -> bool:
 
 def release_red_text(w) -> None:
     w._ui_router.clear_if_owner('red_text_dialog')
+    if getattr(w, '_red_text_framed', False):
+        w._ui_router.clear_if_owner(getattr(w, '_red_text_open', ''))
     _close_red_text_display(w)
 
 def poll_red_text_lifetime(w, *, b30: dict, band=None) -> None:
@@ -401,7 +415,7 @@ def poll_red_text_lifetime(w, *, b30: dict, band=None) -> None:
     band_seen = bool(getattr(w, '_red_text_band_seen', False))
     band_gone = band_seen and (not band.live) or (not band_seen and polls_open >= _RED_ABSENT_POLLS_TO_END)
     close_seen = bool(getattr(w, '_red_text_close_seen', False))
-    if open_owner == 'red_text_dialog':
+    if getattr(w, '_red_text_framed', False):
         game_end = close_seen
     else:
         game_end = close_seen or band_gone

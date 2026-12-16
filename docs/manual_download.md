@@ -7,7 +7,7 @@ RTESArenaAssist のマニュアルタブ「詳細」で読む、公式マニュ�
 
 | 言語 / Language | ファイル / File | 更新日 / Updated | 大きさ / Size |
 |---|---|---|---|
-| 日本語 (ja) | [RTESArenaAssist-manual-ja.zip](https://github.com/rrryutaro/RTESArenaAssist/raw/main/manual-packs/RTESArenaAssist-manual-ja.zip) | 2026-05-24 | 220 KB |
+| 日本語 (ja) | [RTESArenaAssist-manual-ja.zip](https://github.com/rrryutaro/RTESArenaAssist/raw/main/manual-packs/RTESArenaAssist-manual-ja.zip) | 2026-12-16 | 220 KB |
 
 表にない言語の翻訳パックは、まだありません。
 

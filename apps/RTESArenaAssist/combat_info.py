@@ -1,7 +1,7 @@
 from __future__ import annotations
 from collections import deque
-from dataclasses import dataclass, replace
-from typing import Optional
+from dataclasses import dataclass, field, replace
+from typing import NamedTuple, Optional
 from attribute_formulas import calc_max_stamina_256
 from viewer_constants import RT_ANGLE_MASK as PLAYER_ANGLE_MASK, RT_ANGLE_NORTH_RAW as PLAYER_ANGLE_NORTH, RT_ANGLE_OFFSET as PLAYER_ANGLE_OFFSET, RT_COORD_X_OFFSET as PLAYER_X_OFFSET, RT_COORD_Z_OFFSET as PLAYER_Z_OFFSET
 PLAYER_HP_OFFSET = 509
@@ -14,6 +14,7 @@ COMBAT_ACTOR_TARGET_OFFSET = 5122
 ENEMY_BASE_OFFSET = 177856
 ENEMY_COUNT = 8
 ENEMY_STRIDE = 1054
+_ARENA_UNITS_PER_TILE = 128
 ENEMY_HP_OFFSET = 89
 ENEMY_MAX_HP_OFFSET = 91
 ENEMY_STAMINA_OFFSET = 93
@@ -32,6 +33,7 @@ SPRITE_FRAME_OFFSET = 13
 SPRITE_FLAGS_OFFSET = 15
 SPRITE_DATA_OFFSET = 18
 SPRITE_UNUSED_FLAG = 16384
+ENEMY_ATTACK_FRAMES = frozenset((8, 9, 10, 11))
 
 @dataclass(frozen=True)
 class EnemySnapshot:
@@ -86,8 +88,15 @@ class CombatReadResult:
 class CombatSource:
     slot: int
     identity: tuple[int, int, int, int]
+    frame: int = field(default=-1, compare=False)
 
-def read_player_health_sample(analyzer, anchor: int) -> tuple[int, int, Optional[CombatSource]]:
+class PlayerHealthSample(NamedTuple):
+    hp: int
+    max_hp: int
+    source: Optional[CombatSource]
+    actor_pair: tuple[int, int]
+
+def read_player_health_sample(analyzer, anchor: int) -> PlayerHealthSample:
     end = COMBAT_ACTOR_TARGET_OFFSET + 2
     raw = analyzer.read_bytes(anchor + PLAYER_HP_OFFSET, end - PLAYER_HP_OFFSET)
     if len(raw) != end - PLAYER_HP_OFFSET:
@@ -98,23 +107,24 @@ def read_player_health_sample(analyzer, anchor: int) -> tuple[int, int, Optional
         raise ValueError('invalid player HP sample')
     source_offset = _u16(raw, COMBAT_ACTOR_SOURCE_OFFSET - PLAYER_HP_OFFSET)
     target_offset = _u16(raw, COMBAT_ACTOR_TARGET_OFFSET - PLAYER_HP_OFFSET)
+    pair = (source_offset, target_offset)
     if target_offset != PLAYER_NPC_DATA_OFFSET or source_offset >= ENEMY_COUNT * ENEMY_STRIDE or source_offset % ENEMY_STRIDE:
-        return (hp, max_hp, None)
+        return PlayerHealthSample(hp, max_hp, None, pair)
     slot = source_offset // ENEMY_STRIDE
     try:
         rec = analyzer.read_bytes(anchor + ENEMY_BASE_OFFSET + source_offset, ENEMY_MAX_HP_OFFSET + 2)
         sprite = analyzer.read_bytes(anchor + SPRITE_BASE_OFFSET + slot * SPRITE_STRIDE, SPRITE_STRIDE)
     except (OSError, RuntimeError):
-        return (hp, max_hp, None)
+        return PlayerHealthSample(hp, max_hp, None, pair)
     if len(rec) != ENEMY_MAX_HP_OFFSET + 2 or len(sprite) != SPRITE_STRIDE or _u16(sprite, SPRITE_DATA_OFFSET) != source_offset or _u16(sprite, SPRITE_FLAGS_OFFSET) & SPRITE_UNUSED_FLAG:
-        return (hp, max_hp, None)
+        return PlayerHealthSample(hp, max_hp, None, pair)
     level = rec[6]
     enemy_hp = _i16(rec, ENEMY_HP_OFFSET)
     enemy_max_hp = _u16(rec, ENEMY_MAX_HP_OFFSET)
     if not (1 <= level <= 100 and 1 <= enemy_max_hp <= 32767 and (enemy_hp <= enemy_max_hp)):
-        return (hp, max_hp, None)
-    source = CombatSource(slot, (_u32(rec, 0), rec[4], rec[5], enemy_max_hp))
-    return (hp, max_hp, source)
+        return PlayerHealthSample(hp, max_hp, None, pair)
+    source = CombatSource(slot, (_u32(rec, 0), rec[4], rec[5], enemy_max_hp), frame=sprite[SPRITE_FRAME_OFFSET])
+    return PlayerHealthSample(hp, max_hp, source, pair)
 
 @dataclass(frozen=True)
 class PlayerDamageObservation:
@@ -123,6 +133,7 @@ class PlayerDamageObservation:
     hp: int
     max_hp: int
     source: Optional[CombatSource] = None
+    note: str = ''
 
 class PlayerHealthObserver:
 
@@ -131,6 +142,8 @@ class PlayerHealthObserver:
         self._effective_hp: Optional[int] = None
         self._max_hp: Optional[int] = None
         self._observations: deque[PlayerDamageObservation] = deque(maxlen=64)
+        self._last_pair: Optional[tuple[int, int]] = None
+        self._last_source: Optional[CombatSource] = None
 
     @property
     def latest_serial(self) -> int:
@@ -140,23 +153,38 @@ class PlayerHealthObserver:
         self._effective_hp = None
         self._max_hp = None
         self._observations.clear()
+        self._last_pair = None
+        self._last_source = None
 
-    def observe(self, hp: int, max_hp: int, *, effective_hp: Optional[int]=None, source: Optional[CombatSource]=None) -> None:
+    def _source_of_this_drop(self, source: Optional[CombatSource], actor_pair: Optional[tuple[int, int]]) -> tuple[Optional[CombatSource], str]:
+        if source is None:
+            return (None, 'no_pair_enemy')
+        if actor_pair is not None and self._last_pair is not None and (actor_pair != self._last_pair):
+            return (source, 'pair_written')
+        last = self._last_source
+        if source.frame in ENEMY_ATTACK_FRAMES:
+            return (source, 'attack_frame')
+        if last is not None and last.slot == source.slot and (last.identity == source.identity) and (last.frame in ENEMY_ATTACK_FRAMES):
+            return (source, 'previous_attack_frame')
+        return (None, 'stale_pair')
+
+    def observe(self, hp: int, max_hp: int, *, effective_hp: Optional[int]=None, source: Optional[CombatSource]=None, actor_pair: Optional[tuple[int, int]]=None) -> None:
         hp = int(hp)
         max_hp = int(max_hp)
         after = hp if effective_hp is None else int(effective_hp)
         if not (0 <= hp <= max_hp <= 32767 and 0 <= after <= max_hp):
             self.reset()
             return
-        if self._effective_hp is None or self._max_hp != max_hp:
-            self._effective_hp = after
-            self._max_hp = max_hp
-            return
-        if hp < self._effective_hp:
-            self._serial += 1
-            self._observations.append(PlayerDamageObservation(serial=self._serial, amount=self._effective_hp - hp, hp=hp, max_hp=max_hp, source=source))
+        if self._effective_hp is not None and self._max_hp == max_hp:
+            if hp < self._effective_hp:
+                adopted, reason = self._source_of_this_drop(source, actor_pair)
+                last = self._last_source
+                self._serial += 1
+                self._observations.append(PlayerDamageObservation(serial=self._serial, amount=self._effective_hp - hp, hp=hp, max_hp=max_hp, source=adopted, note=f"pair={self._last_pair}->{actor_pair} slot={(source.slot if source is not None else '-')} frame={(last.frame if last is not None else '-')}->{(source.frame if source is not None else '-')} source={reason}"))
         self._effective_hp = after
         self._max_hp = max_hp
+        self._last_pair = actor_pair
+        self._last_source = source
 
     def observations_after(self, serial: int) -> tuple[PlayerDamageObservation, ...]:
         return tuple((observation for observation in self._observations if observation.serial > int(serial)))
@@ -186,6 +214,8 @@ class CombatView:
     defeated: tuple[EnemySnapshot, ...] = ()
     known_enemies: tuple[EnemySnapshot, ...] = ()
     attack_diagnostics: tuple[str, ...] = ()
+    unseen_defeats: tuple[tuple[int, tuple[int, int, int, int]], ...] = ()
+    sight_note: str = ''
 
     @property
     def latest_event(self) -> Optional[CombatEvent]:
@@ -294,6 +324,7 @@ class CombatTracker:
         self._previous: Optional[CombatSnapshot] = None
         self._previous_visible: Optional[CombatSnapshot] = None
         self._seen_visible: set[tuple[int, tuple[int, int, int, int]]] = set()
+        self._proven_visible: dict[tuple[int, tuple[int, int, int, int]], tuple[tuple[int, int], tuple[int, int]]] = {}
         self._serial = 0
         self._history: deque[CombatEvent] = deque(maxlen=64)
         self._active_left = 0
@@ -310,6 +341,7 @@ class CombatTracker:
         self._previous = None
         self._previous_visible = None
         self._seen_visible.clear()
+        self._proven_visible.clear()
         self._history.clear()
         self._active_left = 0
         self._result_left = 0
@@ -332,7 +364,33 @@ class CombatTracker:
             return (f'{kind} sample={count} {detail}',)
         return ()
 
-    def update(self, snapshot: Optional[CombatSnapshot], *, enabled: bool, player_damage_observations: Optional[tuple[PlayerDamageObservation, ...]]=None, visible_slots: Optional[frozenset[int]]=None) -> Optional[CombatView]:
+    @staticmethod
+    def _attacked_by_player(snapshot, previous) -> frozenset:
+        slots = set()
+        for snap in (snapshot, previous):
+            pair = snap.actor_pair if snap is not None else None
+            if pair is None or pair[0] != PLAYER_NPC_DATA_OFFSET:
+                continue
+            target = pair[1]
+            if 0 <= target < ENEMY_COUNT * ENEMY_STRIDE and target % ENEMY_STRIDE == 0:
+                slots.add(target // ENEMY_STRIDE)
+        return frozenset(slots)
+
+    @staticmethod
+    def _hit_by_player_in_fan(snapshot, previous, fan_slots, attacked) -> frozenset:
+        if previous is None or not attacked:
+            return frozenset()
+        prev_by_slot = {enemy.slot: enemy for enemy in previous.enemies}
+        dropped = [enemy for enemy in snapshot.enemies if (old := prev_by_slot.get(enemy.slot)) is not None and old.identity == enemy.identity and (enemy.hp < old.hp)]
+        if not any((enemy.slot in attacked and enemy.sprite_data == enemy.slot * ENEMY_STRIDE for enemy in dropped)):
+            return frozenset()
+        return frozenset((enemy.slot for enemy in dropped)) & fan_slots
+
+    @staticmethod
+    def _proof_cells(snapshot, enemy):
+        return ((int(snapshot.player_x), int(snapshot.player_z)), (enemy.x // _ARENA_UNITS_PER_TILE, enemy.y // _ARENA_UNITS_PER_TILE))
+
+    def update(self, snapshot: Optional[CombatSnapshot], *, enabled: bool, player_damage_observations: Optional[tuple[PlayerDamageObservation, ...]]=None, visible_slots: Optional[frozenset[int]]=None, fan_slots: Optional[frozenset[int]]=None) -> Optional[CombatView]:
         if not enabled:
             self._actor_pair_contiguous = False
             return None
@@ -340,9 +398,38 @@ class CombatTracker:
             self.reset()
             return None
         previous = self._previous
+        sight_notes: list[str] = []
         previous_visible = self._previous_visible
         previous_known_alive = bool(previous and any((not enemy.dead and (enemy.slot, enemy.identity) in self._seen_visible for enemy in previous.enemies)))
         self._previous = snapshot
+        attacked = self._attacked_by_player(snapshot, previous)
+        if visible_slots is not None:
+            fan = fan_slots or frozenset()
+            blocked = fan - visible_slots
+            hit = self._hit_by_player_in_fan(snapshot, previous, fan, attacked) & blocked if blocked else frozenset()
+            alive = {(enemy.slot, enemy.identity): enemy for enemy in snapshot.enemies if not enemy.dead}
+            kept = {}
+            for key, cells in self._proven_visible.items():
+                enemy = alive.get(key)
+                if enemy is None:
+                    reason = 'gone'
+                elif enemy.slot not in blocked:
+                    reason = 'visible' if enemy.slot in visible_slots else 'out_of_fan'
+                elif self._proof_cells(snapshot, enemy) != cells:
+                    reason = 'moved'
+                else:
+                    kept[key] = cells
+                    continue
+                sight_notes.append(f'proof_dropped=slot{key[0]}:{reason}')
+            for enemy in snapshot.enemies:
+                if enemy.slot in hit:
+                    kept[enemy.slot, enemy.identity] = self._proof_cells(snapshot, enemy)
+            self._proven_visible = kept
+            proven_slots = {slot for slot, _identity in self._proven_visible}
+            if hit:
+                sight_notes.append(f'hit_in_fan={sorted(hit)}')
+            visible_slots = visible_slots | hit | proven_slots
+            sight_notes.append(f'final_visible={sorted(visible_slots)} proven={sorted(proven_slots)}')
         visible_snapshot = snapshot if visible_slots is None else replace(snapshot, enemies=tuple((enemy for enemy in snapshot.enemies if enemy.slot in visible_slots)))
         self._previous_visible = visible_snapshot
         raw_alive = any((not enemy.dead for enemy in snapshot.enemies))
@@ -358,7 +445,9 @@ class CombatTracker:
         previously_visible_keys = {(enemy.slot, enemy.identity) for enemy in previous_visible.enemies} if previous_visible is not None else set()
         events: list[CombatEvent] = []
         deaths: list[int] = []
-        newly_live = [enemy for enemy in visible_snapshot.enemies if not enemy.dead and (enemy.slot, enemy.identity) not in self._seen_visible]
+        unseen_defeats: list[tuple[int, tuple[int, int, int, int]]] = []
+        newly_live = [enemy for enemy in snapshot.enemies if (enemy.slot, enemy.identity) in visible_keys and (enemy.slot, enemy.identity) not in self._seen_visible]
+        newly_live.extend((prev_by_slot[enemy.slot] for enemy in visible_snapshot.enemies if enemy.dead and (old := prev_by_slot.get(enemy.slot)) is not None and (old.identity == enemy.identity) and (not old.dead) and ((enemy.slot, enemy.identity) not in encountered_before) and ((enemy.slot, enemy.identity) not in previously_visible_keys)))
         self._seen_visible.update(visible_keys)
         for enemy in newly_live:
             self._serial += 1
@@ -380,14 +469,17 @@ class CombatTracker:
                 events.append(CombatEvent(serial=self._serial, kind='enemy_defeated', amount=max(0, old.hp - enemy.hp), enemy=enemy))
                 if self._target_key == (enemy.slot, enemy.identity):
                     self._target_key = None
+            elif enemy.dead and (not old.dead):
+                unseen_defeats.append((enemy.slot, enemy.identity))
         if player_damage_observations is not None:
             if raw_alive or previous_raw_alive:
                 for observation in player_damage_observations:
                     source_enemy = None
-                    if observation.source is not None:
-                        source_enemy = next((enemy for enemy in snapshot.enemies if enemy.slot == observation.source.slot and enemy.identity == observation.source.identity and (not enemy.dead)), None)
+                    source = observation.source
+                    if source is not None:
+                        source_enemy = next((enemy for enemy in snapshot.enemies if enemy.slot == source.slot and enemy.identity == source.identity and (not enemy.dead)), None)
                         if source_enemy is None and previous is not None:
-                            source_enemy = next((enemy for enemy in previous.enemies if enemy.slot == observation.source.slot and enemy.identity == observation.source.identity and (not enemy.dead)), None)
+                            source_enemy = next((enemy for enemy in previous.enemies if enemy.slot == source.slot and enemy.identity == source.identity and (not enemy.dead)), None)
                     unnamed_source = None
                     if source_enemy is not None and (source_enemy.slot, source_enemy.identity) not in self._seen_visible and ((source_enemy.slot, source_enemy.identity) not in encountered_before):
                         unnamed_source = (source_enemy.slot, source_enemy.identity)
@@ -419,6 +511,27 @@ class CombatTracker:
                     continue
                 attack_diagnostics.extend(self._attack_diagnostic('sprite_bit10_fall', f'slot={enemy.slot} flags=0x{old.sprite_flags:04X}->0x{enemy.sprite_flags:04X} frame={old.sprite_frame}->{enemy.sprite_frame} enemy_hp={old.hp}->{enemy.hp} player_hp={previous.player_hp}->{snapshot.player_hp} pair={pair} visible={enemy.slot in visible_slots_now}'))
         xp_gain = max(0, snapshot.player_experience - previous.player_experience) if previous is not None else 0
+        if xp_gain and previous is not None:
+            present = {(enemy.slot, enemy.identity) for enemy in snapshot.enemies}
+            for old in previous.enemies:
+                key = (old.slot, old.identity)
+                if old.dead or key in present or old.hp >= old.max_hp:
+                    continue
+                if old.slot not in attacked:
+                    continue
+                if key not in encountered_before:
+                    unseen_defeats.append(key)
+                    continue
+                self._serial += 1
+                deaths.append(len(events))
+                events.append(CombatEvent(serial=self._serial, kind='enemy_defeated', amount=0, enemy=old))
+                if self._target_key == key:
+                    self._target_key = None
+        if xp_gain:
+            for key in dict.fromkeys(unseen_defeats):
+                self._serial += 1
+                deaths.append(len(events))
+                events.append(CombatEvent(serial=self._serial, kind='enemy_defeated', amount=0, unnamed_source=key))
         if len(deaths) == 1 and xp_gain:
             index = deaths[0]
             events[index] = replace(events[index], experience_gain=xp_gain)
@@ -437,7 +550,7 @@ class CombatTracker:
                 if new_encounter:
                     self._result_left = 0
             self._active_left = self.ACTIVE_HOLD_POLLS
-            if any((e.kind == 'enemy_defeated' for e in events)):
+            if any((e.kind == 'enemy_defeated' and e.enemy is not None for e in events)):
                 self._result_left = self.RESULT_HOLD_POLLS
             for event in events:
                 self._history.append(event)
@@ -460,5 +573,5 @@ class CombatTracker:
             self._target_key = None
         target = next((e for e in visible_snapshot.enemies if (e.slot, e.identity) == self._target_key and (not e.dead)), None)
         self._actor_pair_contiguous = True
-        return CombatView(snapshot=visible_snapshot, events=tuple(events), history=tuple(self._history), target=target, show_active=bool(known_enemies) or self._active_left > 0, show_result=self._result_left > 0, damage_dealt=self._damage_dealt, damage_received=self._damage_received, experience_gained=self._experience_gained, defeated=tuple(self._defeated), known_enemies=known_enemies, attack_diagnostics=tuple(attack_diagnostics))
-__all__ = ['CombatEvent', 'CombatReadDiagnostics', 'CombatReadResult', 'CombatSnapshot', 'CombatTracker', 'CombatView', 'EnemySnapshot', 'CombatSource', 'PlayerDamageObservation', 'PlayerHealthObserver', 'read_player_health_sample', 'read_combat_snapshot', 'read_combat_snapshot_detailed']
+        return CombatView(snapshot=visible_snapshot, events=tuple(events), history=tuple(self._history), target=target, show_active=bool(known_enemies) or self._active_left > 0, show_result=self._result_left > 0, damage_dealt=self._damage_dealt, damage_received=self._damage_received, experience_gained=self._experience_gained, defeated=tuple(self._defeated), known_enemies=known_enemies, attack_diagnostics=tuple(attack_diagnostics), unseen_defeats=tuple(unseen_defeats), sight_note=' '.join(sight_notes))
+__all__ = ['CombatEvent', 'CombatReadDiagnostics', 'CombatReadResult', 'CombatSnapshot', 'CombatTracker', 'CombatView', 'EnemySnapshot', 'CombatSource', 'PlayerDamageObservation', 'PlayerHealthObserver', 'read_player_health_sample', 'PlayerHealthSample', 'ENEMY_ATTACK_FRAMES', 'read_combat_snapshot', 'read_combat_snapshot_detailed']

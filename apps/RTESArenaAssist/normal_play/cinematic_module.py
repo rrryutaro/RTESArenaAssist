@@ -40,7 +40,7 @@ def _is_cinematic_screen_name(img_name) -> bool:
 _PLAYER_HP_CURRENT_OFFSET = 509
 _PLAYER_NAME_OFFSET = 429
 _PLAYER_NAME_LEN = 26
-_DEATH_GOOD_JA = 'お前とともに、正義への最後の希望も死んだ。サーンは今や望むままに振る舞うだろう。美しいタムリエルの地が内側から腐っていくのを見るのは悲しい。さようなら、[名前]。来世で安らぎを得られますように...'
+_DEATH_GOOD_JA = 'お前とともに、正義への最後の希望も死んだ。サルンは今や望むままに振る舞うだろう。美しいタムリエルの地が内側から腐っていくのを見るのは悲しい。さようなら、[名前]。来世で安らぎを得られますように...'
 _DEATH_BAD_JA = '愚かにも私に立ち向かい、ついに究極の代償を払ったな。今この時も、我が僕が貴様の朽ちた肉体を取りに向かっている。貴様は皇帝となった我が年月において、アンデッドとしてよく仕えることになる。もしかすると記憶の一部を残してやるかもしれん。そうすれば、失敗の代償が貴様にも意味を持つだろう....'
 
 def _read_cinematic_block(w, address: int, *, template_keys: frozenset=_CINEMATIC_TEMPLATE_KEYS) -> str:

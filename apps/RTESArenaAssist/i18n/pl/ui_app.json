@@ -978,6 +978,7 @@
   "combat.template.enemy_damage": "Cel: {name}. Obrażenia: {damage}!",
   "combat.template.player_damage": "Atakujący: {name}. Otrzymane obrażenia: {damage}!",
   "combat.template.player_damage_anonymous": "Otrzymane obrażenia: {damage}!",
+  "combat.unknown_attacker": "nieznany",
   "combat.template.defeated": "Pokonany wróg: {name}!",
   "combat.template.experience": "Zdobyte punkty doświadczenia: {xp}!",
   "log.section.normal": "Dziennik zwykły",
